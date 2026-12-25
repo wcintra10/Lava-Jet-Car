@@ -3079,10 +3079,19 @@
       measurementId: "G-9H9F8TFQF1"
     };
 
-    // SaaS: a empresa é determinada pelo login (saas_membros) ou pela URL pública ?tenant=slug.
+    // SaaS: o caminho /c/slug identifica a empresa. O usuario autenticado
+    // continua sendo validado pelo documento saas_membros (e regras Firestore).
     const MASTER_ADMIN_EMAIL = "admin@exemplo.com"; // Somente usado na demo local.
-    let tenantId = (new URLSearchParams(window.location.search).get('tenant') || '').trim().toLowerCase();
-    if (!/^[a-z0-9][a-z0-9-]{2,49}$/.test(tenantId)) tenantId = '';
+    const TENANT_SLUG_RE = /^[a-z0-9][a-z0-9-]{2,49}$/;
+    const TENANT_PATH_MATCH = window.location.pathname.match(/^\/c\/([a-z0-9][a-z0-9-]{2,49})(?:\/agendar)?\/?$/);
+    const IS_BOOKING_PATH = Boolean(TENANT_PATH_MATCH && /\/agendar\/?$/.test(window.location.pathname));
+    let tenantId = TENANT_PATH_MATCH ? TENANT_PATH_MATCH[1] :
+      (new URLSearchParams(window.location.search).get('tenant') || '').trim().toLowerCase();
+    if (!TENANT_SLUG_RE.test(tenantId)) tenantId = '';
+    function tenantLink(booking = false, id = tenantId) {
+      if (!TENANT_SLUG_RE.test(id)) return `${window.location.origin}/`;
+      return `${window.location.origin}/c/${encodeURIComponent(id)}${booking ? '/agendar' : ''}`;
+    }
     const TENANT_ROOT = 'lavajetcar_tenants';
     function tenantCollection(key) {
       if (!tenantId) throw new Error('Estabelecimento não identificado. Abra o link fornecido para a empresa.');
@@ -3321,7 +3330,7 @@
         horarios: ['08:00', '09:00', '10:00', '11:00', '13:30', '14:30', '15:30', '16:30']
       },
       draftConfigHorarios: ['08:00', '09:00', '10:00', '11:00', '13:30', '14:30', '15:30', '16:30'],
-      isPublicBookingMode: false,
+      isPublicBookingMode: IS_BOOKING_PATH,
       isLoginScreenOpen: false,
       lastCreatedPublicBooking: null,
       chartInstance: null,
@@ -4365,22 +4374,16 @@
       const meta = tenantSnap.data();
       if (!['ativo', 'teste'].includes(meta.status)) throw new Error('A assinatura desta empresa está suspensa ou inativa. Procure o suporte.');
       if (tenantId !== linkedTenantId) {
-        if (empresaSettingsUnsub) empresaSettingsUnsub();
-        empresaSettingsUnsub = null;
-        empresaSettingsSubscribed = false;
-        tenantId = linkedTenantId;
-        const url = new URL(window.location.href);
-        url.searchParams.set('tenant', tenantId);
-        window.history.replaceState({}, '', url.toString());
-        state.configEmpresa = { ...EMPRESA_PADRAO };
-        state.lavagens = []; state.servicos = []; state.estoque = [];
-        state.funcionarios = []; state.despesas = []; state.agendamentos = [];
-        state.usuarios = []; state.lancamentosEquipe = []; state.chamados = [];
+        // A conta pertence a outro estabelecimento. Navegue para o link canonico
+        // sem jamais exibir dados de uma empresa sob a URL de outra.
+        window.location.replace(tenantLink(false, linkedTenantId));
+        return false;
       }
       state.tenantMeta = meta;
       state.tenantRole = membership.data().role === 'admin' ? 'admin' : 'staff';
       state.usuariosLoaded = false;
       subscribeEmpresaConfiguration();
+      return true;
     }
 
     if (isFirebaseConfigured && auth) {
@@ -4388,14 +4391,15 @@
         if (state.isPublicBookingMode) return;
         if (user) {
           try {
-            await validateTenantSession(user);
+            if (!(await validateTenantSession(user))) return;
             if (auth.currentUser?.uid !== user.uid) return;
             useDemoMode = false;
             enterApp({ uid: user.uid, email: user.email }, 'Firebase • ' + tenantId);
           } catch (err) {
             console.error('Empresa não autorizada:', err);
             showToast(err.message || 'Erro ao validar a empresa.', 'error');
-            await signOut(auth);
+            // Nao desconecta outras abas (ex.: Master aberto no mesmo navegador).
+            // O usuario pode trocar a conta pelo formulario de login.
             openLoginScreen();
           }
         } else {
@@ -6225,14 +6229,7 @@
     // MÓDULO 9: AGENDAMENTO ONLINE (TELA PÚBLICA DO CLIENTE + PAINEL ADMIN)
     // =========================================================================
     function getPublicBookingShareUrl() {
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('agendar', '1');
-        if (tenantId) url.searchParams.set('tenant', tenantId);
-        return url.toString();
-      } catch (e) {
-        return `${window.location.origin}${window.location.pathname}?tenant=${encodeURIComponent(tenantId)}&agendar=1`;
-      }
+      return tenantLink(true);
     }
 
     function getActiveBookingsCountForSlot(dateISO, timeStr) {
@@ -6263,9 +6260,12 @@
 
     window.openPublicBookingPortal = function() {
       if (!tenantId) {
-        showToast('Link incompleto. Informe ?tenant=identificador-da-empresa&agendar=1.', 'warning');
+        showToast('Link de empresa invalido. Solicite ao estabelecimento um endereco de agendamento.', 'warning');
         openHomeScreen();
         return;
+      }
+      if (window.location.pathname !== `/c/${tenantId}/agendar`) {
+        window.history.replaceState({}, '', tenantLink(true));
       }
       state.isPublicBookingMode = true;
       state.isLoginScreenOpen = false;
@@ -6286,12 +6286,7 @@
     };
 
     window.exitPublicBookingPortal = function() {
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.delete('agendar');
-        window.history.replaceState({}, '', url.toString());
-      } catch (e) {}
-
+      if (tenantId) window.history.replaceState({}, '', tenantLink(false));
       openHomeScreen();
     };
 
@@ -7686,9 +7681,9 @@
       activateEmpresaConfigurationScreen();
       subscribeEmpresaConfiguration();
 
-      // Verifica se a URL possui ?agendar=1 para abrir diretamente o portal público do cliente
+      // Acesso direto /c/slug/agendar (links antigos com ?agendar=1 tambem funcionam).
       const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('agendar') === '1') {
+      if (IS_BOOKING_PATH || urlParams.get('agendar') === '1') {
         openPublicBookingPortal();
         return;
       }

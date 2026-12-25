@@ -1,7 +1,11 @@
 {
   "name": "lava-jet-car",
   "compatibility_date": "2026-12-25",
+  "main": "src/worker.js",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": true
   }
 }
