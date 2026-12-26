@@ -1730,6 +1730,7 @@
             <button data-module="financeiro" data-tab="lancar_despesas" onclick="switchModuleTab('financeiro', 'lancar_despesas')" class="module-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-graphite-900 text-slate-400 hover:text-white border border-graphite-800 transition cursor-pointer">
               + Lançar Despesa / Saída
             </button>
+            <button data-module="financeiro" data-tab="relatorios" onclick="switchModuleTab('financeiro', 'relatorios')" class="module-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-graphite-900 text-slate-400 hover:text-white border border-graphite-800 transition cursor-pointer flex items-center gap-2"><i data-lucide="file-bar-chart-2" class="w-4 h-4"></i>Relatórios & PDF</button>
           </div>
 
           <!-- ABA 6.1: FLUXO DE CAIXA & EXTRATO -->
@@ -1827,6 +1828,25 @@
                 </div>
               </div>
             </form>
+          </div>
+
+          <!-- ABA 6.3: RELATORIOS FINANCEIROS -->
+          <div data-tab-panel="financeiro:relatorios" class="hidden space-y-5">
+            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5 space-y-4">
+              <div><h3 class="text-lg font-bold text-white">Relatório financeiro e operacional</h3><p class="text-xs text-slate-400">Analise receitas efetivamente pagas, despesas e resultado por período, serviço e forma de pagamento.</p></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <label class="text-xs font-semibold text-slate-300">Período<select id="rep-period" onchange="applyReportPeriod()" class="mt-2 w-full px-3 py-2.5 rounded-xl bg-graphite-850 border border-graphite-700 text-white"><option value="week">Esta semana</option><option value="month" selected>Este mês</option><option value="year">Este ano</option><option value="custom">Personalizado</option></select></label>
+                <label class="text-xs font-semibold text-slate-300">De<input type="date" id="rep-start" onchange="renderFinanceReport()" class="mt-2 w-full px-3 py-2.5 rounded-xl bg-graphite-850 border border-graphite-700 text-white"></label>
+                <label class="text-xs font-semibold text-slate-300">Até<input type="date" id="rep-end" onchange="renderFinanceReport()" class="mt-2 w-full px-3 py-2.5 rounded-xl bg-graphite-850 border border-graphite-700 text-white"></label>
+                <label class="text-xs font-semibold text-slate-300">Tipo de serviço<select id="rep-service" onchange="renderFinanceReport()" class="mt-2 w-full px-3 py-2.5 rounded-xl bg-graphite-850 border border-graphite-700 text-white"><option value="">Todos os serviços</option></select></label>
+                <label class="text-xs font-semibold text-slate-300">Situação<select id="rep-paid" onchange="renderFinanceReport()" class="mt-2 w-full px-3 py-2.5 rounded-xl bg-graphite-850 border border-graphite-700 text-white"><option value="paid">Somente pagas</option><option value="all">Pagas e pendentes</option></select></label>
+              </div>
+              <div class="flex flex-wrap gap-2"><button onclick="downloadFinanceReportPDF()" class="px-4 py-2.5 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold"><i data-lucide="file-down" class="w-4 h-4 inline-block mr-1"></i>Baixar PDF</button><button onclick="printFinanceReport()" class="px-4 py-2.5 rounded-xl border border-graphite-700 text-slate-200 text-xs font-bold"><i data-lucide="printer" class="w-4 h-4 inline-block mr-1"></i>Imprimir</button><button onclick="renderFinanceReport()" class="px-4 py-2.5 rounded-xl border border-graphite-700 text-slate-200 text-xs font-bold">Atualizar</button></div>
+              <p class="text-[11px] text-slate-500">Despesas são despesas gerais do período, inclusive ao filtrar um serviço. O filtro de serviço restringe as lavagens. Pagamentos pendentes não entram na receita realizada.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"><div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Receita paga</span><div id="rep-in" class="text-2xl font-black text-emerald-400 mt-2">R$ 0,00</div></div><div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Despesas</span><div id="rep-out" class="text-2xl font-black text-rose-400 mt-2">R$ 0,00</div></div><div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Resultado líquido</span><div id="rep-net" class="text-2xl font-black text-cyan-400 mt-2">R$ 0,00</div></div><div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Serviços / Ticket médio</span><div id="rep-count" class="text-xl font-black text-white mt-2">0 / R$ 0,00</div></div></div>
+            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5"><h4 class="text-base font-bold text-white mb-4">Receita por serviço</h4><div id="rep-by-service" class="space-y-2 text-sm text-slate-300"></div></div>
+            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5"><h4 class="text-base font-bold text-white mb-4">Livro caixa detalhado</h4><div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead><tr class="border-b border-graphite-700 text-slate-400"><th class="p-2">Data</th><th class="p-2">Tipo</th><th class="p-2">Serviço / Descrição</th><th class="p-2">Forma / Categoria</th><th class="p-2 text-right">Valor</th></tr></thead><tbody id="rep-rows"></tbody></table></div><div id="rep-records-note" class="text-xs text-slate-500 mt-4"></div></div>
           </div>
         </section>
 
@@ -3039,6 +3059,7 @@
   <!-- =====================================================================
        SCRIPT PRINCIPAL: FIREBASE MODULAR SDK + RBAC + DASHBOARD COMPARATIVO
   ====================================================================== -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
@@ -3061,7 +3082,8 @@
       writeBatch,
       query,
       where,
-      getDoc
+      getDoc,
+      runTransaction, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     /**
@@ -3193,7 +3215,8 @@
         icon: 'wallet',
         tabs: [
           { id: 'fluxo_caixa', label: 'Fluxo de Caixa & Extrato' },
-          { id: 'lancar_despesas', label: 'Lançar Despesas / Saídas' }
+          { id: 'lancar_despesas', label: 'Lançar Despesas / Saídas' },
+          { id: 'relatorios', label: 'Relatórios & PDF' }
         ]
       },
       {
@@ -3877,12 +3900,32 @@
     }
 
     // =========================================================================
+    // Contadores de cotas: verificação final no Firestore Rules (servidor).
+    // Mesmo que o navegador seja modificado, criar uma lavagem exige o incremento
+    // do contador no MES REAL (UTC) na mesma transação, com lastId vinculando o registro.
+    function quotaMonthUTC(){ return new Date().toISOString().slice(0,7); }
+    function washUsageDoc(month){return tenantDoc('uso', 'lavagens_'+month);}
+    async function createQuotaBoundWash(payload, customDocId=null) {
+      const month=quotaMonthUTC();
+      const newRef=customDocId?tenantDoc('lavagens',customDocId):doc(tenantCollection('lavagens'));
+      const counterRef=washUsageDoc(month);
+      await runTransaction(db,async tx=>{
+        const c=await tx.get(counterRef);
+        const current=c.exists()?Number(c.data().count||0):0;
+        const max=Number(state.tenantMeta?.limites?.lavagensMes||0);
+        if(max>0&&current>=max)throw new Error('Limite mensal do plano atingido. Solicite ampliação ao suporte.');
+        tx.set(newRef,{...payload,registroMes:month,createdAt:new Date().toISOString()});
+        tx.set(counterRef,{count:current+1,lastId:newRef.id,month,updatedAt:serverTimestamp()});
+      },{maxAttempts:5});
+    }
     // CAMADA DE PERSISTÊNCIA UNIFICADA (FIRESTORE OU DEMO LOCAL)
     // =========================================================================
     async function dbCreate(colName, payload, customDocId = null) {
       try {
         if (!useDemoMode && db) {
-          if (colName === 'agendamentos') {
+          if (colName === 'lavagens' && !customDocId) {
+            await createQuotaBoundWash(payload);
+          } else if (colName === 'agendamentos') {
             const mainRef = customDocId
               ? tenantDoc('agendamentos', customDocId)
               : doc(tenantCollection('agendamentos'));
@@ -4011,11 +4054,23 @@
       state.publicBookingConfigLoaded = false;
       state.publicBookingLoadError = '';
       if (!isFirebaseConfigured || !db) {
-        loadDemoStateFromStorage();
+        state.publicBookingLoadError='O agendamento requer conexão com o Firebase.';
         renderPublicBookingScreen();
         return;
       }
+      // O cadastro público do SaaS define se esta assinatura inclui agendamento.
+      getDoc(doc(db,'saas_publicos',tenantId)).then(snapshot => {
+        const info=snapshot.exists()?snapshot.data():null;
+        if (!info || !['ativo','teste'].includes(info.status) || info.agendaOnline !== true) {
+          state.publicBookingLoadError = 'O agendamento online não está incluído ou está desativado para este estabelecimento.';
+          renderPublicBookingScreen();
+          return;
+        }
+        startAuthorizedPublicBookingListeners();
+      }).catch(err => {console.error('Plano indisponível',err);state.publicBookingLoadError='Não foi possível confirmar a assinatura. Agendamento bloqueado por segurança.';renderPublicBookingScreen()});
+    }
 
+    function startAuthorizedPublicBookingListeners() {
       const publicCols = ['servicos'];
       publicCols.forEach(colName => {
         const q = query(tenantCollection(colName));
@@ -4248,6 +4303,7 @@
       if (moduleId === 'backup') {
         renderBackupSection();
       }
+      if (moduleId === 'financeiro' && tabId === 'relatorios') { applyReportPeriod(false); renderFinanceReport(); }
       if (moduleId === 'configuracoes' && !empresaFormDirty) {
         populateEmpresaForm();
       }
@@ -4312,6 +4368,9 @@
     // NAVEGAÇÃO ENTRE TELA PRINCIPAL, LOGIN E PAINEL (FIREBASE AUTH)
     // =========================================================================
     window.openHomeScreen = function() {
+      // Mantido para compatibilidade com antigos botões: retorna ao login.
+      openLoginScreen();
+      return;
       state.isPublicBookingMode = false;
       state.isLoginScreenOpen = false;
       detachFirestoreListeners();
@@ -4410,8 +4469,8 @@
             document.getElementById('home-screen').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
           } else {
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('home-screen').classList.remove('hidden');
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
           }
         }
       });
@@ -4441,7 +4500,7 @@
         await signOut(auth);
       }
       detachFirestoreListeners();
-      openHomeScreen();
+      openLoginScreen();
       showToast('Sessão encerrada.', 'info');
     });
 
@@ -4612,15 +4671,18 @@
 
       if (!useDemoMode && db) {
         // Atualiza o índice de pertencimento e o perfil da empresa na mesma operação.
-        const batch = writeBatch(db);
-        batch.set(doc(db, 'saas_membros', createdUid), {
-          tenantId, role: 'staff', ativo, nome, email, criadoEm: new Date().toISOString()
-        });
-        batch.set(tenantDoc('usuarios', createdUid), {
-          uid: createdUid, nome, email, perfil, ativo, permissions,
-          createdAt: new Date().toISOString()
-        });
-        await batch.commit();
+        // Vincula a conta ao tenant e atualiza a cota de usuários atomicamente.
+        // A regra valida o contador; não basta alterar o JavaScript para burlar.
+        const counterRef=tenantDoc('uso','usuarios');
+        try { await runTransaction(db,async tx=>{
+          const counter=await tx.get(counterRef);
+          const current=counter.exists()?Number(counter.data().count||0):1;
+          if(maxUsuarios>0&&current>=maxUsuarios)throw new Error('Limite de usuários atingido.');
+          tx.set(doc(db,'saas_membros',createdUid),{tenantId,role:'staff',ativo,nome,email,criadoEm:new Date().toISOString()});
+          tx.set(tenantDoc('usuarios',createdUid),{uid:createdUid,nome,email,perfil,ativo,permissions,createdAt:new Date().toISOString()});
+          tx.set(counterRef,{count:current+1,lastId:createdUid,updatedAt:serverTimestamp()});
+        },{maxAttempts:5}); }
+        catch(err){ console.error('Falha no vínculo Firestore; conta do Auth pode ter sido criada sem perfil.',err);showToast('Não foi possível vincular o usuário: '+err.message+'; procure o suporte para eliminar o login não vinculado do Firebase Authentication.','error');return; }
       } else {
         await dbCreate('usuarios', { uid: createdUid, nome, email, perfil, ativo, permissions }, null);
       }
@@ -5444,6 +5506,7 @@
     };
 
     function renderFinanceSection() {
+      if(state.currentModule==='financeiro' && state.activeTabs.financeiro==='relatorios') renderFinanceReport();
       const period = state.financePeriod;
 
       const allPaidWashes = state.lavagens.filter(l => l.pago === 'Pago');
@@ -5516,6 +5579,84 @@
         `;
       }).join('');
     }
+
+
+    // RELATORIOS: não altera o banco; produz demonstrativo a partir dos registros do tenant autenticado.
+    const moneyReport=n=>formatBRL(Number(n||0));
+    function financeReportData(){
+      const start=document.getElementById('rep-start').value, end=document.getElementById('rep-end').value;
+      const service=document.getElementById('rep-service').value;
+      const type=document.getElementById('rep-paid').value;
+      const validDate=d=>Boolean(d)&&(!start||d>=start)&&(!end||d<=end);
+      const washes=state.lavagens.filter(w=>validDate(w.data)&&(!service||w.servicoNome===service)&& (type==='all'||w.pago==='Pago'));
+      const paid=washes.filter(w=>w.pago==='Pago');
+      const expenses=state.despesas.filter(d=>validDate(d.data));
+      const income=paid.reduce((s,w)=>s+Number(w.valor||0),0);
+      const out=expenses.reduce((s,d)=>s+Number(d.valor||0),0);
+      const grouped=new Map();
+      for(const w of washes){const key=w.servicoNome||'Outro serviço';const v=grouped.get(key)||{count:0,value:0,pending:0};v.count++;if(w.pago==='Pago')v.value+=Number(w.valor||0);else v.pending+=Number(w.valor||0);grouped.set(key,v)}
+      const rows=[...washes.map(w=>({date:w.data,tipo:w.pago==='Pago'?'Entrada':'Pendente',descricao:`${w.servicoNome||'Serviço'} · ${w.cliente||''}`,categoria:w.pagamento||'PDV',valor:Number(w.valor||0),isOut:false})),...expenses.map(d=>({date:d.data,tipo:'Saída',descricao:d.descricao||'Despesa',categoria:d.categoria||'Outros',valor:Number(d.valor||0),isOut:true}))].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+      return {start,end,washes,paid,expenses,income,out,net:income-out,grouped,rows};
+    }
+    window.applyReportPeriod=function(changeDates=true){
+      const period=document.getElementById('rep-period'); if(!period)return;
+      if(changeDates&&period.value!=='custom'){
+        const now=new Date(),base=new Date(now.getFullYear(),now.getMonth(),now.getDate());let first;
+        if(period.value==='week'){first=new Date(base);const weekday=(base.getDay()+6)%7;first.setDate(base.getDate()-weekday)}
+        else if(period.value==='year')first=new Date(base.getFullYear(),0,1);
+        else first=new Date(base.getFullYear(),base.getMonth(),1);
+        const localISO=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+        document.getElementById('rep-start').value=localISO(first);document.getElementById('rep-end').value=localISO(base);
+      }
+      renderFinanceReport();
+    };
+    window.renderFinanceReport=function(){
+      const first=document.getElementById('rep-start');if(!first)return;
+      if(!first.value||!document.getElementById('rep-end').value){applyReportPeriod(true);return}
+      const sel=document.getElementById('rep-service');const before=sel.value;
+      const opts=[...new Set(state.servicos.map(s=>s.nome).concat(state.lavagens.map(w=>w.servicoNome)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+      sel.innerHTML='<option value="">Todos os serviços</option>'+opts.map(o=>`<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
+      if(opts.includes(before))sel.value=before;
+      const d=financeReportData();
+      document.getElementById('rep-in').textContent=moneyReport(d.income);
+      document.getElementById('rep-out').textContent=moneyReport(d.out);
+      document.getElementById('rep-net').textContent=moneyReport(d.net);
+      document.getElementById('rep-count').textContent=d.washes.length+' / '+moneyReport(d.paid.length?d.income/d.paid.length:0);
+      const grp=[...d.grouped.entries()].sort((a,b)=>b[1].value-a[1].value);
+      document.getElementById('rep-by-service').innerHTML=grp.map(([k,v])=>`<div class="flex justify-between gap-3 p-2.5 border-b border-graphite-800"><span>${escapeHTML(k)} <small class="text-slate-500">(${v.count} serviços)</small></span><strong class="text-emerald-400">${moneyReport(v.value)}</strong></div>`).join('')||'<p class="text-slate-500 text-xs">Nenhuma lavagem encontrada no período.</p>';
+      document.getElementById('rep-rows').innerHTML=d.rows.slice(-1200).map(r=>`<tr class="border-b border-graphite-800"><td class="p-2 whitespace-nowrap">${escapeHTML(r.date||'')}</td><td class="p-2">${escapeHTML(r.tipo)}</td><td class="p-2">${escapeHTML(r.descricao)}</td><td class="p-2">${escapeHTML(r.categoria)}</td><td class="p-2 text-right whitespace-nowrap ${r.isOut?'text-rose-400':'text-emerald-400'}">${moneyReport(r.valor)}</td></tr>`).join('')||'<tr><td colspan="5" class="p-5 text-center text-slate-500">Nenhum lançamento encontrado.</td></tr>';
+      document.getElementById('rep-records-note').textContent=`${d.rows.length} registros • ${d.start||'início'} até ${d.end||'hoje'}. A tabela na tela mostra no máximo os últimos 1.200; o PDF e a impressão incluem todos.`;
+    };
+    function reportPrintHtml(){
+      const d=financeReportData(),ent=escapeHTML(getEmpresaNome()),period=`${d.start} a ${d.end}`;
+      const trs=d.rows.map(r=>`<tr><td>${escapeHTML(r.date)}</td><td>${escapeHTML(r.tipo)}</td><td>${escapeHTML(r.descricao)}</td><td>${escapeHTML(r.categoria)}</td><td class="num">${moneyReport(r.valor)}</td></tr>`).join('');
+      return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório - ${ent}</title><style>@page{size:A4 landscape;margin:15mm}body{font:11px Arial;color:#14213b}h1{margin:0;font-size:19px}.subtitle{color:#475569;margin:6px 0 17px}.stats{display:flex;gap:18px;justify-content:space-between;margin:17px 0}.stats div{border:1px solid #ced6e1;border-radius:8px;padding:10px;flex:1;font-size:13px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #e5e7eb;text-align:left;padding:6px 7px;vertical-align:top;word-break:break-word}thead{display:table-header-group;background:#eef2f7}tr{break-inside:avoid}.num{text-align:right;white-space:nowrap}footer{font-size:10px;color:#64748b;margin-top:16px}@media print{button{display:none}}</style></head><body><h1>${ent} — Relatório Financeiro</h1><div class="subtitle">Período: ${escapeHTML(period)} · Emissão: ${new Date().toLocaleString('pt-BR')} · Somente receitas pagas contam como entrada</div><div class="stats"><div>Receitas<br><strong>${moneyReport(d.income)}</strong></div><div>Despesas<br><strong>${moneyReport(d.out)}</strong></div><div>Resultado<br><strong>${moneyReport(d.net)}</strong></div><div>Lavagens<br><strong>${d.washes.length}</strong></div></div><table><thead><tr><th>Data</th><th>Tipo</th><th>Serviço / Descrição</th><th>Forma / Categoria</th><th style="text-align:right">Valor</th></tr></thead><tbody>${trs}</tbody></table><footer>As despesas são gerais do período. Valor do serviço não pago apresentado como Pendente, sem integrar a receita.</footer></body></html>`;
+    }
+    window.printFinanceReport=function(){
+      const w=window.open('','_blank');if(!w){showToast('Permita pop-ups para imprimir o relatório.','warning');return}
+      w.document.open();w.document.write(reportPrintHtml());w.document.close();w.focus();setTimeout(()=>w.print(),280);
+    };
+    window.downloadFinanceReportPDF=function(){
+      if(!window.jspdf?.jsPDF){showToast('Biblioteca de PDF indisponível. Utilize Imprimir e escolha Salvar como PDF.','warning');return}
+      const d=financeReportData(),pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});let y=21;
+      const safe=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E]/g,' ');
+      const row=(values,head=false)=>{
+        const widths=[25,22,136,57,26];const x0=15;let line=0;
+        const chunks=values.map((v,i)=>pdf.splitTextToSize(safe(v),widths[i]-3));
+        line=Math.max(...chunks.map(x=>x.length));const h=Math.max(7,line*4.4+2);
+        if(y+h>190){pdf.addPage();y=20}
+        if(head){pdf.setFillColor(220,231,242);pdf.rect(x0,y,266,h,'F');pdf.setFont('helvetica','bold')}else pdf.setFont('helvetica','normal');
+        let x=x0;for(let i=0;i<values.length;i++){pdf.text(chunks[i],x+1.5,y+4,{maxWidth:widths[i]-2});x+=widths[i]}
+        pdf.setDrawColor(230,234,242);pdf.line(x0,y+h,x0+266,y+h);y+=h;
+      };
+      pdf.setFontSize(18);pdf.setFont('helvetica','bold');pdf.text(safe(getEmpresaNome()+' - Relatorio Financeiro'),15,y);y+=8;
+      pdf.setFontSize(9);pdf.setFont('helvetica','normal');pdf.text(safe(`Periodo: ${d.start} a ${d.end} - Gerado: ${new Date().toLocaleString('pt-BR')}`),15,y);y+=10;
+      pdf.setFontSize(10);pdf.text(safe(`Receitas: ${moneyReport(d.income)}    Despesas: ${moneyReport(d.out)}    Resultado: ${moneyReport(d.net)}    Lavagens: ${d.washes.length}`),15,y);y+=10;
+      pdf.setFontSize(8);row(['Data','Tipo','Servico / Descricao','Forma / Categoria','Valor'],true);
+      for(const r of d.rows)row([r.date,r.tipo,r.descricao,r.categoria,moneyReport(r.valor)]);
+      const pages=pdf.getNumberOfPages();for(let p=1;p<=pages;p++){pdf.setPage(p);pdf.setFontSize(8);pdf.text(`Lava Jet Car | pagina ${p}/${pages}`,251,201,{align:'right'})}
+      pdf.save(`Relatorio_${tenantId}_${d.start||'inicio'}_${d.end||'hoje'}.pdf`);
+    };
 
     // =========================================================================
     // MÓDULO 7: CLIENTES (CRM & PROGRAMA DE FIDELIDADE AUTOMÁTICO)
@@ -6287,7 +6428,7 @@
 
     window.exitPublicBookingPortal = function() {
       if (tenantId) window.history.replaceState({}, '', tenantLink(false));
-      openHomeScreen();
+      openLoginScreen();
     };
 
     window.setPublicQuickDate = function(offsetDays) {
@@ -7281,7 +7422,7 @@
         return `
           <label class="p-3 rounded-xl bg-graphite-850 border border-graphite-800 flex items-center justify-between gap-2 cursor-pointer">
             <span class="flex items-center gap-2 text-xs text-slate-200 font-semibold">
-              <input type="checkbox" value="${c.key}" checked class="bkp-restore-col-cb rounded text-cyan-500" />
+              <input type="checkbox" value="${c.key}" ${c.key==='lavagens'?'':'checked'} class="bkp-restore-col-cb rounded text-cyan-500" />
               <span>${c.label}</span>
             </span>
             <span class="text-[11px] font-mono text-cyan-400">${fileCount} <span class="text-slate-500">(atual: ${curCount})</span></span>
@@ -7326,6 +7467,10 @@
         return;
       }
       const mode = document.querySelector('input[name="bkp-restore-mode"]:checked')?.value || 'merge';
+      if (selectedCols.includes('lavagens') && mode === 'replace') {
+        showToast('Para preservar os limites e o histórico, a substituição integral de lavagens está indisponível. Use Mesclar e Atualizar.', 'warning');
+        return;
+      }
       const ok = await askConfirmation(
         'Confirmar Restauração de Dados',
         mode === 'replace'
@@ -7410,6 +7555,10 @@
                   data: fields.data, horario: fields.horario, status: fields.status || 'Agendado'
                 }, { merge: true });
                 await batch.commit();
+              } else if (colKey === 'lavagens') {
+                const already=state.lavagens.some(w=>w.id===docId);
+                if (already) await setDoc(tenantDoc('lavagens',docId),fields,{merge:true});
+                else throw new Error('Para evitar ultrapassar cotas, a importação de novas lavagens históricas exige migração supervisionada pelo administrador SaaS. Outros módulos podem ser restaurados normalmente.');
               } else {
                 await setDoc(tenantDoc(colKey, docId), fields, { merge: true });
               }
@@ -7677,6 +7826,7 @@
       });
 
       renderPermissionsMatrix(buildFullPermissions(false));
+      applyReportPeriod(true);
       captureEmpresaStaticTexts();
       activateEmpresaConfigurationScreen();
       subscribeEmpresaConfiguration();
@@ -7691,6 +7841,8 @@
       if (useDemoMode) {
         loadDemoStateFromStorage();
       }
+      // /c/empresa sempre inicia no login. Apenas /c/empresa/agendar abre reservas.
+      if (document.getElementById('app-shell').classList.contains('hidden')) openLoginScreen();
 
       if (window.lucide) lucide.createIcons();
     });

@@ -58,11 +58,11 @@
           <article class="card metric"><div class="metric-top"><span class="metric-label">MRR projetado</span><span class="metric-icon"><i data-lucide="trending-up" class="ico"></i></span></div><div id="metric-mrr" class="metric-value">R$ 0</div><div class="metric-sub">Soma dos valores dos planos ativos</div></article>
           <article class="card metric"><div class="metric-top"><span class="metric-label">Chamados abertos</span><span class="metric-icon"><i data-lucide="headset" class="ico"></i></span></div><div id="metric-tickets" class="metric-value">0</div><div class="metric-sub">Aguardando acompanhamento</div></article>
         </div>
-        <div class="section-grid"><article class="card"><div class="card-title"><div><h3>Distribuição de assinaturas</h3><p>Quantidade de empresas por situação</p></div><span class="pill">Tempo real</span></div><div class="canvas-wrap"><canvas id="status-chart" aria-label="Gráfico de assinaturas"></canvas></div></article><article class="card"><div class="card-title"><div><h3>Próximos vencimentos</h3><p>Clientes que precisam de atenção</p></div><i data-lucide="calendar-clock" class="ico" style="color:var(--cyan)"></i></div><div class="quick-list" id="dashboard-dues"><div class="empty">Sem vencimentos registrados.</div></div></article></div>
+        <div class="card" style="margin-top:18px"><div class="card-title"><div><h3>Saúde da infraestrutura gratuita</h3><p>Cotas compartilhadas por todos os clientes • O tamanho por empresa é uma estimativa, não a cobrança oficial.</p></div><a href="https://console.firebase.google.com/project/lava-jet-car/firestore/databases/-default-/usage" target="_blank" rel="noopener" class="btn btn-sm btn-ghost">Uso Firebase</a></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(185px,1fr))"><div><span class="caption">Firestore • cota de armazenamento</span><div class="metric-value">1 GiB</div><span class="caption">50 mil leituras / 20 mil gravações diárias</span></div><div><span class="caption">Cloudflare Workers Free</span><div class="metric-value">100 mil</div><span class="caption">requisições/dia compartilhadas</span></div><div><span class="caption">Tamanho estimado das empresas medidas</span><div id="metric-storage" class="metric-value">—</div><span class="caption">Não inclui índices nem metadados do Firestore</span></div></div><p class="footer-note">Uso real do Firestore: Firebase Console → Firestore → Usage. Cloudflare: Workers & Pages → Worker → Metrics. As métricas totais dessas plataformas não são separadas automaticamente por empresa.</p></div><div class="section-grid"><article class="card"><div class="card-title"><div><h3>Distribuição de assinaturas</h3><p>Quantidade de empresas por situação</p></div><span class="pill">Tempo real</span></div><div class="canvas-wrap"><canvas id="status-chart" aria-label="Gráfico de assinaturas"></canvas></div></article><article class="card"><div class="card-title"><div><h3>Próximos vencimentos</h3><p>Clientes que precisam de atenção</p></div><i data-lucide="calendar-clock" class="ico" style="color:var(--cyan)"></i></div><div class="quick-list" id="dashboard-dues"><div class="empty">Sem vencimentos registrados.</div></div></article></div>
         <div class="section-grid"><article class="card"><div class="card-title"><div><h3>Últimos estabelecimentos</h3><p>Cadastros mais recentes</p></div><button class="btn btn-sm btn-ghost" data-go="clientes">Ver todos</button></div><div class="table-wrap"><table class="table"><thead><tr><th>Cliente</th><th>Plano</th><th>Situação</th></tr></thead><tbody id="dashboard-last"><tr><td colspan="3" class="empty">Nenhum cliente.</td></tr></tbody></table></div></article><article class="card"><div class="card-title"><div><h3>Resumo financeiro</h3><p>Recebimentos lançados manualmente</p></div><i data-lucide="wallet" class="ico" style="color:var(--green)"></i></div><div style="display:flex;flex-direction:column;gap:17px;margin-top:28px"><div><span class="caption">Recebido neste mês</span><div id="metric-received" class="metric-value" style="color:var(--green)">R$ 0</div></div><div><span class="caption">Empresas em teste</span><div id="metric-trial" class="metric-value">0</div></div></div><p class="footer-note">MRR é previsão comercial. Receita efetiva depende dos pagamentos recebidos e registrados.</p></article></div>
       </section>
-      <section id="page-clientes" class="page hidden"><div class="page-intro"><div><div class="eyebrow">GESTÃO DE ESTABELECIMENTOS</div><h1>Clientes e empresas</h1><p>Cadastre cada lava-jato com seu próprio acesso e dados separados por empresa no Firestore.</p></div><button class="btn btn-primary" data-action="create-client"><i data-lucide="plus" class="ico"></i>Cadastrar cliente</button></div><div class="card"><div class="toolbar"><div class="toolbar-controls"><label class="search"><i data-lucide="search" class="ico"></i><input id="client-search" placeholder="Buscar empresa, responsável, CNPJ..." aria-label="Pesquisar clientes"></label><select id="client-status" class="input filter"><option value="">Todos os status</option><option value="ativo">Ativos</option><option value="teste">Em teste</option><option value="suspenso">Suspensos</option><option value="cancelado">Cancelados</option></select></div><button id="btn-export-clients" class="btn btn-ghost"><i data-lucide="download" class="ico"></i>Exportar CSV</button></div><div class="table-wrap"><table class="table"><thead><tr><th>Empresa / Slug</th><th>Responsável</th><th>Plano</th><th>Valor</th><th>Status</th><th>Vencimento</th><th class="right">Ações</th></tr></thead><tbody id="clients-tbody"></tbody></table></div><p id="clients-foot" class="footer-note"></p></div></section>
-      <section id="page-planos" class="page hidden"><div class="page-intro"><div><div class="eyebrow">PRODUTOS DO SAAS</div><h1>Planos e recursos</h1><p>Defina preços, funcionalidades e limites para novas assinaturas.</p></div><div class="toolbar-controls"><button class="btn btn-ghost" data-action="seed-plans"><i data-lucide="sparkles" class="ico"></i>Planos de exemplo</button><button class="btn btn-primary" data-action="create-plan"><i data-lucide="plus" class="ico"></i>Criar plano</button></div></div><div id="plans-list" class="grid plans"></div><p class="footer-note">Ao editar um plano, os contratos já cadastrados mantêm sua configuração até você atribuir novamente o plano a cada cliente.</p></section>
+      <section id="page-clientes" class="page hidden"><div class="page-intro"><div><div class="eyebrow">GESTÃO DE ESTABELECIMENTOS</div><h1>Clientes e empresas</h1><p>Cadastre cada lava-jato com seu próprio acesso e dados separados por empresa no Firestore.</p></div><button class="btn btn-primary" data-action="create-client"><i data-lucide="plus" class="ico"></i>Cadastrar cliente</button></div><div class="card"><div class="toolbar"><div class="toolbar-controls"><label class="search"><i data-lucide="search" class="ico"></i><input id="client-search" placeholder="Buscar empresa, responsável, CNPJ..." aria-label="Pesquisar clientes"></label><select id="client-status" class="input filter"><option value="">Todos os status</option><option value="ativo">Ativos</option><option value="teste">Em teste</option><option value="suspenso">Suspensos</option><option value="cancelado">Cancelados</option><option value="excluindo">Exclusão incompleta</option></select></div><button class="btn btn-ghost" id="btn-sync-public" title="Atualiza permissões dos links públicos após mudança de versão">Sincronizar links</button><button class="btn btn-ghost" id="btn-audit-all" title="Consulta o Firestore e consome leituras da cota gratuita"><i data-lucide="database" class="ico"></i>Medir empresas</button><button id="btn-export-clients" class="btn btn-ghost"><i data-lucide="download" class="ico"></i>Exportar CSV</button></div><div class="table-wrap"><table class="table"><thead><tr><th>Empresa / Slug</th><th>Responsável</th><th>Plano</th><th>Valor</th><th>Status</th><th>Vencimento</th><th>Banco estimado</th><th class="right">Ações</th></tr></thead><tbody id="clients-tbody"></tbody></table></div><p id="clients-foot" class="footer-note"></p></div></section>
+      <section id="page-planos" class="page hidden"><div class="page-intro"><div><div class="eyebrow">PRODUTOS DO SAAS</div><h1>Planos e recursos</h1><p>Defina preços, funcionalidades e limites para novas assinaturas.</p></div><div class="toolbar-controls"><button class="btn btn-ghost" data-action="seed-plans"><i data-lucide="sparkles" class="ico"></i>Planos de exemplo</button><button class="btn btn-primary" data-action="create-plan"><i data-lucide="plus" class="ico"></i>Criar plano</button></div></div><div id="plans-list" class="grid plans"></div><p class="footer-note">Planos sem empresas vinculadas podem ser excluídos pelo Master. Para remover um plano em uso, transfira primeiro seus assinantes para outro plano.</p></section>
       <section id="page-assinaturas" class="page hidden"><div class="page-intro"><div><div class="eyebrow">ACOMPANHAMENTO COMERCIAL</div><h1>Assinaturas</h1><p>Vencimentos, testes, suspensões e mudanças de plano. Cobrança manual nesta versão.</p></div></div><div class="card"><div class="toolbar"><label class="search"><i data-lucide="search" class="ico"></i><input id="subs-search" placeholder="Pesquisar assinante..."></label><span id="subs-total" class="caption"></span></div><div class="table-wrap"><table class="table"><thead><tr><th>Assinante</th><th>Plano</th><th>Mensalidade</th><th>Próximo venc.</th><th>Status</th><th class="right">Gerenciar</th></tr></thead><tbody id="subs-tbody"></tbody></table></div></div></section>
       <section id="page-pagamentos" class="page hidden"><div class="page-intro"><div><div class="eyebrow">CONTROLE DE RECEITA</div><h1>Recebimentos</h1><p>Registre mensalidades e acompanhe o histórico financeiro do seu SaaS.</p></div><button class="btn btn-primary" data-action="create-payment"><i data-lucide="plus" class="ico"></i>Registrar recebimento</button></div><div class="grid metric-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:17px"><div class="card"><span class="caption">Total de recebimentos pagos</span><div id="total-paid" class="metric-value" style="color:var(--green)">R$ 0</div></div><div class="card"><span class="caption">Lançamentos registrados</span><div id="total-payments" class="metric-value">0</div></div></div><div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>Data</th><th>Empresa</th><th>Competência</th><th>Valor</th><th>Forma</th><th>Status</th><th class="right">Ações</th></tr></thead><tbody id="payments-tbody"></tbody></table></div></div></section>
       <section id="page-chamados" class="page hidden"><div class="page-intro"><div><div class="eyebrow">ATENDIMENTO AO CLIENTE</div><h1>Central de suporte</h1><p>Chamados enviados pelos lava-jatos e respostas da equipe.</p></div></div><div class="card"><div class="toolbar"><label class="search"><i data-lucide="search" class="ico"></i><input id="ticket-search" placeholder="Buscar assunto, empresa..."></label><select id="ticket-filter" class="input filter"><option value="">Todos</option><option value="aberto">Abertos</option><option value="em_atendimento">Em atendimento</option><option value="resolvido">Resolvidos</option></select></div><div class="table-wrap"><table class="table"><thead><tr><th>Empresa</th><th>Assunto</th><th>Categoria</th><th>Prioridade</th><th>Status</th><th>Criado</th><th class="right">Atendimento</th></tr></thead><tbody id="tickets-tbody"></tbody></table></div></div></section>
@@ -76,7 +76,7 @@
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
 import {getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-import {getFirestore, collection, doc, getDoc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc, writeBatch} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+import {getFirestore, collection, doc, getDoc, getDocs, getCountFromServer, getDocsFromServer, query, where, limit, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc, writeBatch} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyBEYwiRRnauLt3HZ3luv-R5S0pmbLBZX9g', authDomain: 'lava-jet-car.firebaseapp.com',
@@ -93,19 +93,19 @@ const isoDay=()=>new Date().toISOString().slice(0,10);
 const formatDay=v=>v?new Date(String(v).slice(0,10)+'T12:00:00').toLocaleDateString('pt-BR'):'—';
 const dateTime=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
 const slug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
-const statusPill=s=>`<span class="pill ${esc(s)}">${esc(({ativo:'Ativo',teste:'Em teste',suspenso:'Suspenso',cancelado:'Cancelado',arquivado:'Arquivado',aberto:'Aberto',em_atendimento:'Em atendimento',resolvido:'Resolvido',pago:'Pago',pendente:'Pendente'})[s]||s||'—')}</span>`;
+const statusPill=s=>`<span class="pill ${esc(s)}">${esc(({ativo:'Ativo',teste:'Em teste',suspenso:'Suspenso',cancelado:'Cancelado',arquivado:'Arquivado',excluindo:'Excluindo',aberto:'Aberto',em_atendimento:'Em atendimento',resolvido:'Resolvido',pago:'Pago',pendente:'Pendente'})[s]||s||'—')}</span>`;
 const now=()=>new Date().toISOString();
 const FEATURE_LABELS={agendaOnline:'Agendamento online',estoque:'Estoque',equipe:'Equipe e comissões',financeiro:'Financeiro',crm:'CRM e fidelidade'};
 const ACCESS_TABS={dashboard:['visao_geral','comparativo_lavagens'],pdv:['nova_lavagem','historico_lavagens'],servicos:['tabela_precos','gerenciar_servicos'],estoque:['inventario','cadastrar_produto'],equipe:['fechamento_equipe','lancar_vales','cadastrar_equipe'],financeiro:['fluxo_caixa','lancar_despesas'],clientes:['base_clientes'],usuarios:['cadastrar_usuario','gerenciar_permissoes'],agendamentos:['lista_agendamentos','config_agendamento','novo_agendamento_admin'],backup:['exportar_backup','restaurar_backup'],configuracoes:['empresa'],suporte:['chamados']};
 const ACCESS_LABELS={clientes:'Empresas',assinaturas:'Assinaturas',financeiro:'Recebimentos',chamados:'Chamados',equipe:'Equipe de suporte',auditoria:'Auditoria'};
-const st={user:null,role:'',profile:null,page:'dashboard',tenants:[],plans:[],agents:[],payments:[],tickets:[],audit:[],unsubs:[],chart:null,loading:false};
+const st={user:null,role:'',profile:null,page:'dashboard',tenants:[],plans:[],agents:[],payments:[],tickets:[],audit:[],unsubs:[],chart:null,loading:false,measurements:{}};
 const isMaster=()=>st.role==='master';
 const can=k=>isMaster()||Boolean(st.profile?.permissoes?.[k]);
 function toast(msg,error=false){const el=qs('#toast');el.textContent=msg;el.className='toast'+(error?' error':'');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add('hidden'),5500)}
 function svg(){if(window.lucide)window.lucide.createIcons()}
 function stopListeners(){st.unsubs.forEach(f=>{try{f()}catch{}});st.unsubs=[]}
 function showLogin(message=''){stopListeners();qs('#auth-screen').classList.remove('hidden');qs('#app').classList.add('hidden');qs('#auth-error').textContent=message;st.user=null;st.role='';st.profile=null}
-function showApp(){qs('#auth-screen').classList.add('hidden');qs('#app').classList.remove('hidden');qs('#who-name').textContent=st.profile?.nome||st.user?.email?.split('@')[0]||'Master';qs('#who-role').textContent=isMaster()?'Administrador SaaS':'Equipe de Suporte';qs('#who-avatar').textContent=(st.profile?.nome||st.user?.email||'MS').slice(0,2).toUpperCase();qs('#top-date').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});qsa('.nav').forEach(n=>n.classList.toggle('hidden',!can(n.dataset.page)&&n.dataset.page!=='dashboard'&&!(n.dataset.page==='planos'&&isMaster())));qs('#quick-new-client').classList.toggle('hidden',!isMaster());qsa('[data-action="create-client"]').forEach(x=>x.classList.toggle('hidden',!isMaster()));qsa('[data-action="create-plan"], [data-action="seed-plans"]').forEach(x=>x.classList.toggle('hidden',!isMaster()));qsa('[data-action="create-agent"]').forEach(x=>x.classList.toggle('hidden',!isMaster()));go(can(st.page)||st.page==='dashboard'||(st.page==='planos'&&isMaster())?st.page:'dashboard');svg()}
+function showApp(){qs('#auth-screen').classList.add('hidden');qs('#app').classList.remove('hidden');qs('#who-name').textContent=st.profile?.nome||st.user?.email?.split('@')[0]||'Master';qs('#who-role').textContent=isMaster()?'Administrador SaaS':'Equipe de Suporte';qs('#who-avatar').textContent=(st.profile?.nome||st.user?.email||'MS').slice(0,2).toUpperCase();qs('#top-date').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});qsa('.nav').forEach(n=>n.classList.toggle('hidden',!can(n.dataset.page)&&n.dataset.page!=='dashboard'&&!(n.dataset.page==='planos'&&isMaster())));qs('#quick-new-client').classList.toggle('hidden',!isMaster());qsa('[data-action="create-client"]').forEach(x=>x.classList.toggle('hidden',!isMaster()));qsa('[data-action="create-plan"], [data-action="seed-plans"]').forEach(x=>x.classList.toggle('hidden',!isMaster()));qsa('[data-action="create-agent"]').forEach(x=>x.classList.toggle('hidden',!isMaster())); ['#btn-audit-all','#btn-sync-public'].forEach(k=>qs(k)?.classList.toggle('hidden',!isMaster()));go(can(st.page)||st.page==='dashboard'||(st.page==='planos'&&isMaster())?st.page:'dashboard');svg()}
 async function validateMasterSession(user){
   const agent=await getDoc(doc(db,'saas_suporte',user.uid));
   if(agent.exists()){
@@ -141,6 +141,7 @@ function renderDashboard(){
   qs('#metric-mrr').textContent=money(active.reduce((sum,x)=>sum+Number(x.valorMensal||0),0));
   qs('#metric-tickets').textContent=st.tickets.filter(x=>!['resolvido','cancelado'].includes(x.status)).length;
   const thisMonth=isoDay().slice(0,7);
+  const measured=Object.values(st.measurements);qs('#metric-storage').textContent=measured.length?formatSize(measured.reduce((s,x)=>s+x.bytes,0)):'—';
   qs('#metric-received').textContent=money(st.payments.filter(p=>p.status==='pago'&&String(p.dataPagamento||'').startsWith(thisMonth)).reduce((sum,p)=>sum+Number(p.valor||0),0));
   const due=st.tenants.filter(x=>['ativo','teste'].includes(x.status)&&x.proximoVencimento).sort((a,b)=>a.proximoVencimento.localeCompare(b.proximoVencimento)).slice(0,5);
   qs('#dashboard-dues').innerHTML=due.length?due.map(t=>`<div class="quick-item"><div><strong>${esc(t.nome)}</strong><div><small>${esc(displayPlan(t))}</small></div></div><div style="text-align:right"><strong>${formatDay(t.proximoVencimento)}</strong><div><small>${money(t.valorMensal)}</small></div></div></div>`).join(''):'<div class="empty">Nenhum vencimento cadastrado.</div>';
@@ -148,10 +149,11 @@ function renderDashboard(){
   if(st.page==='dashboard'&&window.Chart){const vals=['ativo','teste','suspenso','cancelado'].map(s=>st.tenants.filter(t=>t.status===s).length);if(st.chart)st.chart.destroy();st.chart=new Chart(qs('#status-chart'),{type:'doughnut',data:{labels:['Ativas','Em teste','Suspensas','Canceladas'],datasets:[{data:vals.every(v=>!v)?[1]:vals,backgroundColor:vals.every(v=>!v)?['#263b50']:['#50d3a5','#908dff','#ff8092','#667b91'],borderWidth:0,spacing:4,borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'75%',plugins:{legend:{position:'bottom',labels:{color:'#91a3b9',usePointStyle:true,padding:17,font:{family:'DM Sans',size:11}}}}}})}
 }
 function currentFilters(id){return(qs(id)?.value||'').trim().toLowerCase()}
+function formatSize(n){if(n==null)return '—';if(n<1024)return n+' B';if(n<1048576)return (n/1024).toLocaleString('pt-BR',{maximumFractionDigits:1})+' KB';return (n/1048576).toLocaleString('pt-BR',{maximumFractionDigits:2})+' MB'}
 function renderClients(){const search=currentFilters('#client-search'),status=qs('#client-status').value;const filtered=st.tenants.filter(t=>(!status||t.status===status)&&[t.nome,t.responsavel,t.cnpj,t.id,t.email].some(v=>String(v||'').toLowerCase().includes(search)));
-  qs('#clients-tbody').innerHTML=filtered.map(t=>`<tr><td><div class="strong">${esc(t.nome)}</div><div class="sub">${esc(t.id)}</div></td><td><div>${esc(t.responsavel||'—')}</div><div class="sub">${esc(t.email||'')}</div></td><td>${esc(displayPlan(t))}</td><td class="nowrap">${money(t.valorMensal)}</td><td>${statusPill(t.status)}</td><td>${formatDay(t.proximoVencimento)}</td><td><div class="actions"><button class="btn btn-ghost btn-sm" data-edit-client="${esc(t.id)}" aria-label="Gerenciar cliente">Editar</button><button class="btn btn-ghost btn-sm" data-open-client="${esc(t.id)}" title="Abrir sistema da empresa em outra guia">Abrir</button><button class="btn btn-ghost btn-icon" data-link-client="${esc(t.id)}" title="Copiar link do sistema"><i data-lucide="link" class="ico"></i></button><button class="btn btn-ghost btn-icon" data-public-link="${esc(t.id)}" title="Copiar link de agendamento"><i data-lucide="calendar" class="ico"></i></button></div></td></tr>`).join('')||emptyRow(7,'Nenhuma empresa encontrada.');qs('#clients-foot').textContent=`Exibindo ${filtered.length} de ${st.tenants.length} empresa(s).`;
+  qs('#clients-tbody').innerHTML=filtered.map(t=>`<tr><td><div class="strong">${esc(t.nome)}</div><div class="sub">${esc(t.id)}</div></td><td><div>${esc(t.responsavel||'—')}</div><div class="sub">${esc(t.email||'')}</div></td><td>${esc(displayPlan(t))}</td><td class="nowrap">${money(t.valorMensal)}</td><td>${statusPill(t.status)}</td><td>${formatDay(t.proximoVencimento)}</td><td><span class="strong">${formatSize(st.measurements[t.id]?.bytes)}</span><div class="sub">${st.measurements[t.id]?(st.measurements[t.id].partial?'parcial':'estimativa'):'não medido'}</div></td><td><div class="actions"><button class="btn btn-sm btn-primary" data-diagnose="${esc(t.id)}" title="Abrir informações, consumo e plano" ${!isMaster()?'disabled':''}>Detalhes</button><button class="btn btn-ghost btn-sm" data-edit-client="${esc(t.id)}" ${t.status==='excluindo'?'disabled':''}>Editar</button><button class="btn btn-ghost btn-sm" data-open-client="${esc(t.id)}" ${t.status==='excluindo'?'disabled':''}>Abrir</button><button class="btn btn-ghost btn-icon" data-link-client="${esc(t.id)}" title="Copiar link do sistema"><i data-lucide="link" class="ico"></i></button><button class="btn btn-ghost btn-icon" data-public-link="${esc(t.id)}" title="${t.recursos?.agendaOnline?'Copiar link de agendamento':'Agendamento não incluído'}" ${!t.recursos?.agendaOnline?'disabled':''}><i data-lucide="calendar" class="ico"></i></button>${isMaster()?`<button class="btn btn-danger btn-sm" data-delete-client="${esc(t.id)}" title="Excluir cadastro de teste e dados vinculados"><i data-lucide="trash-2" class="ico"></i>${t.status==='excluindo'?'Retomar exclusão':'Excluir'}</button>`:''}</div></td></tr>`).join('')||emptyRow(8,'Nenhuma empresa encontrada.');qs('#clients-foot').textContent=`Exibindo ${filtered.length} de ${st.tenants.length} empresa(s). · Medições são feitas sob demanda para economizar leituras do Firestore.`;
 }
-function renderPlans(){qs('#plans-list').innerHTML=st.plans.map(p=>`<article class="card"><div class="card-title"><div><span class="eyebrow">${p.ativo===false?'PLANO ARQUIVADO':'PLANO COMERCIAL'}</span><h3 style="font-size:21px;margin-top:8px">${esc(p.nome)}</h3></div><i data-lucide="layers-3" class="ico" style="color:var(--cyan)"></i></div><div class="plan-price">${money(p.preco)} <small>/ mês</small></div><p class="caption">${esc(p.descricao||'Configuração personalizada')}</p><div style="border-top:1px solid #243447;margin:18px 0 14px"></div>${Object.entries(FEATURE_LABELS).map(([k,v])=>`<div class="feature"><i data-lucide="${p.recursos?.[k]?'check-circle-2':'minus-circle'}"></i><span style="opacity:${p.recursos?.[k]?'1':'.45'}">${esc(v)}</span></div>`).join('')}<div class="feature"><i data-lucide="users" class="ico"></i>${Number(p.limites?.usuarios||0)?p.limites.usuarios+' usuário(s)':'Usuários ilimitados*'}</div><div class="feature"><i data-lucide="car-front" class="ico"></i>${Number(p.limites?.lavagensMes||0)?p.limites.lavagensMes+' lavagens/mês':'Lavagens ilimitadas*'}</div><div style="display:flex;gap:10px;margin-top:20px"><button class="btn btn-ghost" data-edit-plan="${esc(p.id)}" style="width:100%" ${isMaster()?'':'disabled'}><i data-lucide="pencil" class="ico"></i>Editar plano</button></div></article>`).join('')||'<div class="card empty">Nenhum plano ainda. Cadastre um plano ou use os modelos de exemplo.</div>'}
+function renderPlans(){qs('#plans-list').innerHTML=st.plans.map(p=>`<article class="card"><div class="card-title"><div><span class="eyebrow">${p.ativo===false?'PLANO ARQUIVADO':'PLANO COMERCIAL'}</span><h3 style="font-size:21px;margin-top:8px">${esc(p.nome)}</h3></div><i data-lucide="layers-3" class="ico" style="color:var(--cyan)"></i></div><div class="plan-price">${money(p.preco)} <small>/ mês</small></div><p class="caption">${esc(p.descricao||'Configuração personalizada')}</p><div style="border-top:1px solid #243447;margin:18px 0 14px"></div>${Object.entries(FEATURE_LABELS).map(([k,v])=>`<div class="feature"><i data-lucide="${p.recursos?.[k]?'check-circle-2':'minus-circle'}"></i><span style="opacity:${p.recursos?.[k]?'1':'.45'}">${esc(v)}</span></div>`).join('')}<div class="feature"><i data-lucide="users" class="ico"></i>${Number(p.limites?.usuarios||0)?p.limites.usuarios+' usuário(s)':'Usuários ilimitados*'}</div><div class="feature"><i data-lucide="car-front" class="ico"></i>${Number(p.limites?.lavagensMes||0)?p.limites.lavagensMes+' lavagens/mês':'Lavagens ilimitadas*'}</div><div class="caption" style="margin-top:11px">${st.tenants.filter(t=>t.planoId===p.id).length} empresa(s) vinculada(s)</div><div style="display:flex;gap:10px;margin-top:15px;flex-wrap:wrap"><button class="btn btn-ghost" data-edit-plan="${esc(p.id)}" style="flex:1" ${isMaster()?'':'disabled'}><i data-lucide="pencil" class="ico"></i>Editar</button>${isMaster()?`<button class="btn btn-danger" data-delete-plan="${esc(p.id)}" title="Excluir plano sem assinantes" style="flex:1"><i data-lucide="trash-2" class="ico"></i>Excluir</button>`:''}</div></article>`).join('')||'<div class="card empty">Nenhum plano ainda. Cadastre um plano ou use os modelos de exemplo.</div>'}
 function renderSubscriptions(){let search=currentFilters('#subs-search');const rows=st.tenants.filter(t=>[t.nome,t.id,t.email].some(v=>String(v||'').toLowerCase().includes(search))).sort((a,b)=>String(a.proximoVencimento||'9999').localeCompare(String(b.proximoVencimento||'9999')));qs('#subs-tbody').innerHTML=rows.map(t=>`<tr><td><span class="strong">${esc(t.nome)}</span><div class="sub">${esc(t.email)}</div></td><td>${esc(displayPlan(t))}</td><td class="nowrap">${money(t.valorMensal)}</td><td>${formatDay(t.proximoVencimento)}</td><td>${statusPill(t.status)}</td><td><div class="actions"><button class="btn btn-sm btn-ghost" data-edit-client="${esc(t.id)}">Gerenciar</button></div></td></tr>`).join('')||emptyRow(6,'Nenhuma assinatura encontrada.');qs('#subs-total').textContent=rows.length+' contrato(s)'}
 function renderPayments(){qs('#total-payments').textContent=st.payments.length;qs('#total-paid').textContent=money(st.payments.filter(p=>p.status==='pago').reduce((a,b)=>a+Number(b.valor||0),0));qs('#payments-tbody').innerHTML=[...st.payments].sort((a,b)=>String(b.dataPagamento||b.criadoEm).localeCompare(String(a.dataPagamento||a.criadoEm))).map(p=>`<tr><td>${formatDay(p.dataPagamento)}</td><td><span class="strong">${esc(p.empresaNome||p.tenantId)}</span></td><td>${esc(p.competencia||'—')}</td><td>${money(p.valor)}</td><td>${esc(p.forma||'—')}</td><td>${statusPill(p.status)}</td><td><div class="actions"><button class="btn btn-ghost btn-sm" data-edit-payment="${esc(p.id)}">Editar</button></div></td></tr>`).join('')||emptyRow(7,'Nenhum recebimento registrado.')}
 function renderTickets(){const search=currentFilters('#ticket-search'),status=qs('#ticket-filter').value;qs('#tickets-tbody').innerHTML=[...st.tickets].filter(t=>(!status||t.status===status)&&[t.clienteNome,t.assunto,t.tenantId].some(v=>String(v||'').toLowerCase().includes(search))).sort((a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm))).map(t=>`<tr><td><div class="strong">${esc(t.clienteNome||t.tenantId)}</div><div class="sub">${esc(t.email)}</div></td><td>${esc(t.assunto)}</td><td>${esc(t.categoria)}</td><td>${esc(t.prioridade)}</td><td>${statusPill(t.status)}</td><td class="nowrap">${formatDay(t.criadoEm)}</td><td><div class="actions"><button class="btn btn-sm btn-ghost" data-open-ticket="${esc(t.id)}">Responder</button></div></td></tr>`).join('')||emptyRow(7,'Nenhum chamado encontrado.')}
@@ -166,8 +168,77 @@ function formActions(label){return `<div class="modal-actions span2"><button cla
 function wireForm(fn){qs('#modal-cancel')?.addEventListener('click',closeModal);const f=qs('#modal-form');f.addEventListener('submit',async e=>{e.preventDefault();const btn=qs('#modal-submit');btn.disabled=true;try{await fn(Object.fromEntries(new FormData(f).entries()));}catch(err){console.error(err);toast('Não foi possível salvar: '+(err.message||err.code),true)}finally{btn.disabled=false}})}
 const planChoices=()=>st.plans.filter(p=>p.ativo!==false).map(p=>[p.id,`${p.nome} · ${money(p.preco)}`]);
 function buildTenantUrl(t,booking=false){if(!t||!/^[a-z0-9][a-z0-9-]{2,49}$/.test(t.id))throw Error('Identificador de cliente invalido');return `${window.location.origin}/c/${encodeURIComponent(t.id)}${booking?'/agendar':''}`}
-async function copyLink(t,booking){const link=buildTenantUrl(t,booking);try{await navigator.clipboard.writeText(link);toast('Link copiado: '+link)}catch{modal('Link do cliente',`<p class="caption">Copie o endereço:</p><input class="input" value="${esc(link)}" readonly onclick="this.select()">`);}}
-function tenantForm(t=null){if(!isMaster()&&!t){toast('Somente o Master pode cadastrar novos clientes.',true);return}if(!st.plans.length){toast('Cadastre um plano antes de criar clientes.',true);go('planos');return}
+async function copyLink(t,booking){if(booking && (!t?.recursos?.agendaOnline || !['ativo','teste'].includes(t.status))){toast('Agendamento indisponível neste plano/assinatura.',true);return;}const link=buildTenantUrl(t,booking);try{await navigator.clipboard.writeText(link);toast('Link copiado: '+link)}catch{modal('Link do cliente',`<p class="caption">Copie o endereço:</p><input class="input" value="${esc(link)}" readonly onclick="this.select()">`);}}
+
+// Painel técnico detalhado do estabelecimento. Firestore não disponibiliza tamanho
+// exato por tenant para SDK Web: contagens no servidor e amostra de documentos.
+const TENANT_COLLECTIONS=[['lavagens','Lavagens'],['agendamentos','Agendamentos'],['ocupacao','Ocupação de horários'],['servicos','Serviços'],['usuarios','Usuários'],['funcionarios','Funcionários'],['lancamentosEquipe','Comissões'],['despesas','Despesas'],['estoque','Estoque'],['configEmpresa','Dados e identidade'],['configAgendamento','Configuração da agenda'],['uso','Contadores de cotas']];
+async function measureTenant(t){
+  if(!isMaster())throw Error('Somente o Master pode visualizar métricas privadas do banco.');
+  let total=0,documents=0;const breakdown=[];
+  // consultas sequenciais: evita grande rajada de leituras na cota gratuita
+  for(const [key,label] of TENANT_COLLECTIONS){
+    const col=collection(db,'lavajetcar_tenants',t.id,key);
+    try{
+      const counted=await getCountFromServer(col),count=counted.data().count;
+      let avg=0;
+      if(count){const sample=await getDocs(query(col,limit(5)));const encoder=new TextEncoder();const list=sample.docs.map(d=>encoder.encode(JSON.stringify({id:d.id,data:d.data()})).length+128);avg=list.reduce((a,b)=>a+b,0)/list.length}
+      const bytes=Math.round(count*avg);breakdown.push({key,label,count,bytes});total+=bytes;documents+=count;
+    }catch(error){console.warn('Falha ao medir '+key,error);breakdown.push({key,label,count:null,bytes:null,error:true})}
+  }
+  const result={bytes:total,documents,breakdown,date:new Date().toISOString(),partial:breakdown.some(x=>x.error)};st.measurements[t.id]=result;return result;
+}
+function healthCards(t,m){
+  const isBooked=t.recursos?.agendaOnline===true&&['ativo','teste'].includes(t.status);
+  return `<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0"><div class="card" style="padding:14px"><span class="caption">Armazenamento estimado</span><h3 style="margin:6px 0">${m.partial?'Parcial: ':''}${formatSize(m.bytes)}</h3><small class="caption">Exclui índices</small></div><div class="card" style="padding:14px"><span class="caption">Documentos</span><h3 style="margin:6px 0">${m.documents}</h3><small class="caption">Nas coleções monitoradas</small></div><div class="card" style="padding:14px"><span class="caption">Agendamento</span><h3 style="margin:6px 0;color:${isBooked?'#50d3a5':'#ff97a8'}">${isBooked?'Liberado':'Bloqueado'}</h3><small class="caption">Plano e situação</small></div></div>`;
+}
+async function detailTenant(t,force=true){
+  if(!t || !isMaster())return;
+  modal('Empresa · '+t.nome,`<div id="health-area"><div class="notice">Consultando contagens no Firestore. São usadas leituras da cota gratuita...</div></div>`);
+  let m=st.measurements[t.id];
+  try{if(force||!m)m=await measureTenant(t)}catch(err){qs('#health-area').innerHTML='<div class="notice">Não foi possível consultar: '+esc(err.message)+'</div>';return}
+  if(!qs('#health-area'))return;
+  const used=Number(m?.breakdown.find(x=>x.key==='lavagens')?.count||0);
+  const currentMonth=new Date().toISOString().slice(0,7);
+  let usedMonth='ainda não inicializado', usedUsers='ainda não inicializado';
+  try{const [monthRecord,userRecord]=await Promise.all([
+    getDoc(doc(db,'lavajetcar_tenants',t.id,'uso','lavagens_'+currentMonth)),
+    getDoc(doc(db,'lavajetcar_tenants',t.id,'uso','usuarios'))
+  ]); if(monthRecord.exists())usedMonth=String(monthRecord.data().count||0);if(userRecord.exists())usedUsers=String(userRecord.data().count||0)}catch(e){console.warn('Sem acesso a contadores',e)}
+  const quotaU=Number(t.limites?.usuarios||0),quotaW=Number(t.limites?.lavagensMes||0);
+  const rows=m.breakdown.map(x=>`<tr><td>${esc(x.label)}</td><td>${x.count==null?'—':x.count}</td><td>${formatSize(x.bytes)}</td></tr>`).join('');
+  const html=`<div class="notice"><strong>${esc(t.nome)}</strong> · ${esc(t.id)} · ${esc(t.email||'')}<br>Responsável: ${esc(t.responsavel||'—')} · WhatsApp: ${esc(t.whatsapp||'—')} · CNPJ: ${esc(t.cnpj||'—')}<br>Cidade: ${esc(t.cidade||'—')}/${esc(t.uf||'—')} · Plano: ${esc(displayPlan(t))} · Mensalidade: ${money(t.valorMensal)} · Vence: ${formatDay(t.proximoVencimento)}</div>
+  ${healthCards(t,m)}
+  <div class="notice">Plano: ${Object.entries(FEATURE_LABELS).map(([k,v])=>esc(v)+': <strong>'+(t.recursos?.[k]===true?'sim':'não')+'</strong>').join(' · ')}<p style="margin:8px 0 0">Usuários: <strong>${esc(usedUsers)} / ${quotaU||'ilimitado'}</strong> · Lavagens ${currentMonth}: <strong>${esc(usedMonth)} / ${quotaW||'ilimitado'}</strong>. Lavagens históricas: ${used}.</p></div>
+  <div class="table-wrap"><table class="table" style="min-width:100%"><thead><tr><th>Coleção</th><th>Documentos</th><th>Estimativa</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="footer-note">Medição: ${esc(dateTime(m.date))}. Estimativa a partir de até 5 registros por coleção, sem índices nem overhead real do Firestore. A Cloudflare não fornece automaticamente armazenamento por cliente; todos compartilham o mesmo Worker. Consulte os painéis oficiais para a cota exata do projeto.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-detail-refresh="${esc(t.id)}">Atualizar estimativa</button><button class="btn btn-ghost btn-sm" data-initialize-counters="${esc(t.id)}">Verificar / inicializar cotas</button><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://console.firebase.google.com/project/lava-jet-car/firestore">Firebase</a><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://dash.cloudflare.com/">Cloudflare</a></div>`;
+  qs('#health-area').innerHTML=html;svg();renderDashboard();renderClients();
+}
+async function initCounters(t){
+  if(!isMaster())return;
+  if(!confirm('Inicializar somente contadores ausentes para esta empresa? Não redefine números existentes. Contagens iniciais são baseadas nos registros já cadastrados.'))return;
+  const userCount=(await getCountFromServer(collection(db,'lavajetcar_tenants',t.id,'usuarios'))).data().count;
+  const month=new Date().toISOString().slice(0,7);
+  const washRef=collection(db,'lavajetcar_tenants',t.id,'lavagens');
+  const registered=(await getCountFromServer(query(washRef,where('registroMes','==',month)))).data().count;
+  const [yyyy,mm]=month.split('-').map(Number);
+  const next=mm===12?(yyyy+1)+'-01':yyyy+'-'+String(mm+1).padStart(2,'0');
+  const byDate=(await getCountFromServer(query(washRef,where('data','>=',month+'-01'),where('data','<',next+'-01')))).data().count;
+  // Para cadastros legados, priorizamos o maior total; este procedimento não substitui migração integral.
+  const washCount=Math.max(registered,byDate);
+  const base=doc(db,'lavajetcar_tenants',t.id,'uso','usuarios'),monthRef=doc(db,'lavajetcar_tenants',t.id,'uso','lavagens_'+month);
+  const [usr,wash]=await Promise.all([getDoc(base),getDoc(monthRef)]);
+  const b=writeBatch(db);let changed=0;
+  if(!usr.exists()){b.set(base,{count:Math.max(1,userCount),lastId:t.ownerUid||'init',updatedAt:now()});changed++}
+  if(!wash.exists()){b.set(monthRef,{count:washCount,lastId:'inicializacao-master',month,updatedAt:now()});changed++}
+  if(changed)await b.commit();
+  toast(changed?'Contadores criados. Registros antigos sem registroMes devem ser migrados manualmente.':'Contadores já inicializados.');
+  await detailTenant(t,true);
+}
+async function measureAllTenants(){if(!isMaster())return;const b=qs('#btn-audit-all');b.disabled=true;toast('Medindo documentos (consome leituras Firestore).');try{for(const t of st.tenants){await measureTenant(t);renderClients();renderDashboard()}toast(`Medição concluída de ${st.tenants.length} empresas.`)}catch(err){toast(err.message,true)}finally{b.disabled=false}}
+
+function tenantForm(t=null){if(t?.status==='excluindo'){toast('Exclusão em andamento. Retome a exclusão antes de editar.',true);return;}if(!isMaster()&&!t){toast('Somente o Master pode cadastrar novos clientes.',true);return}if(!st.plans.length){toast('Cadastre um plano antes de criar clientes.',true);go('planos');return}
   const isEdit=!!t;
   modal(isEdit?'Editar estabelecimento':'Cadastrar novo estabelecimento',`<form id="modal-form" class="form-grid"><div class="span2 notice">${isEdit?'O identificador e o login principal são fixos. Você pode alterar plano, situação, contatos e vencimento.':'Ao salvar, será criada uma conta Firebase Auth. Para aproveitar uma conta já cadastrada, informe a UID existente e deixe a senha em branco. Os dados empresariais ficarão isolados.'}</div>
   ${fieldsForm('nome',t?.nome||'','text','required maxlength="90"')}
@@ -190,7 +261,7 @@ function tenantForm(t=null){if(!isMaster()&&!t){toast('Somente o Master pode cad
     const name=data.nome?.trim(),id=isEdit?t.id:data.slug?.trim().toLowerCase(),email=(isEdit?t.email:data.email||'').trim().toLowerCase();
     if(!name||!/^[a-z0-9][a-z0-9-]{2,49}$/.test(id))throw Error('Informe nome e identificador válido (3 a 50 caracteres, sem espaços).');
     const common={nome:name,responsavel:data.responsavel.trim(),cnpj:data.cnpj.trim(),whatsapp:data.whatsapp.trim(),cidade:data.cidade.trim(),uf:data.uf.trim().toUpperCase(),planoId:plan.id,planoNome:plan.nome,valorMensal:Number(plan.preco||0),recursos:{...plan.recursos},limites:{...plan.limites},status:data.status,proximoVencimento:data.proximoVencimento,observacoes:data.observacoes||'',atualizadoEm:now()};
-    if(isEdit){if(!can('clientes'))throw Error('Sem permissão de gerenciar empresas.');const batch=writeBatch(db);batch.update(doc(db,'lavajetcar_tenants',id),common);batch.set(doc(db,'saas_publicos',id),{nome:common.nome,status:common.status,atualizadoEm:now()});if(isMaster())batch.update(doc(db,'lavajetcar_tenants',id,'configEmpresa','geral'),{nome:common.nome});await batch.commit();await audit('cliente.atualizar',id);toast('Dados do estabelecimento atualizados.');closeModal();return}
+    if(isEdit){if(!can('clientes'))throw Error('Sem permissão de gerenciar empresas.');const batch=writeBatch(db);batch.update(doc(db,'lavajetcar_tenants',id),common);batch.set(doc(db,'saas_publicos',id),{nome:common.nome,status:common.status,agendaOnline:common.recursos.agendaOnline===true,atualizadoEm:now()});if(isMaster())batch.update(doc(db,'lavajetcar_tenants',id,'configEmpresa','geral'),{nome:common.nome});await batch.commit();await audit('cliente.atualizar',id);toast('Dados do estabelecimento atualizados.');closeModal();return}
     if(!isMaster())throw Error('Somente Master cadastra novos estabelecimentos.');
     const taken=await getDoc(doc(db,'lavajetcar_tenants',id));if(taken.exists())throw Error('Este identificador já está em uso.');
     let uid=String(data.uidExistente||'').trim();
@@ -208,15 +279,126 @@ function tenantForm(t=null){if(!isMaster()&&!t){toast('Somente o Master pode cad
       const permissions=Object.fromEntries(Object.entries(ACCESS_TABS).map(([k,tabs])=>[k,Object.fromEntries(tabs.map(t=>[t,true]))]));
       const batch=writeBatch(db);
       batch.set(doc(db,'lavajetcar_tenants',id),{...common,ownerUid:uid,email,criadoEm:now()});
-      batch.set(doc(db,'saas_publicos',id),{nome:name,status:data.status,atualizadoEm:now()});
+      batch.set(doc(db,'saas_publicos',id),{nome:name,status:data.status,agendaOnline:common.recursos.agendaOnline===true,atualizadoEm:now()});
       batch.set(doc(db,'saas_membros',uid),{tenantId:id,role:'admin',ativo:true,nome:data.responsavel,email,criadoEm:now()});
       batch.set(doc(db,'lavajetcar_tenants',id,'usuarios',uid),{uid,nome:data.responsavel,email,perfil:'Administrador',ativo:true,permissions,createdAt:now()});
+      batch.set(doc(db,'lavajetcar_tenants',id,'uso','usuarios'),{count:1,lastId:uid,updatedAt:now()});
       batch.set(doc(db,'lavajetcar_tenants',id,'configEmpresa','geral'),{nome:name,razaoSocial:'',cnpj:data.cnpj||'',inscricaoEstadual:'',slogan:'Lava Jato & Estética Automotiva',logradouro:'',numero:'',bairro:'',complemento:'',cidade:data.cidade||'',uf:data.uf||'',cep:'',whatsapp:data.whatsapp||'',email,instagram:'',site:'',horarioAtendimento:'',rodape:'',logoData:'',atualizadoEm:now()});
-      batch.set(doc(db,'lavajetcar_tenants',id,'configAgendamento','geral'),{ativo:true,vagasPorHorario:2,whatsappStudio:data.whatsapp||'',observacoes:'',diasSemana:[1,2,3,4,5,6],horarios:['08:00','09:00','10:00','11:00','13:30','14:30','15:30','16:30']});
+      batch.set(doc(db,'lavajetcar_tenants',id,'configAgendamento','geral'),{ativo:common.recursos.agendaOnline===true,vagasPorHorario:2,whatsappStudio:data.whatsapp||'',observacoes:'',diasSemana:[1,2,3,4,5,6],horarios:['08:00','09:00','10:00','11:00','13:30','14:30','15:30','16:30']});
       await batch.commit();await audit('cliente.criar',id);toast(`Empresa criada! Admin: ${email}. Encaminhe a senha inicial por canal seguro.`);closeModal();
     }catch(err){console.error('Onboarding falhou. UID:',uid,err);throw Error(`Não foi possível concluir o cadastro (UID: ${uid}). Verifique se essa conta ficou vinculada e não recrie o usuário automaticamente. Motivo: ${err.message}`)}
   });
 }
+
+// Exclusão de cadastros de teste: execução deliberada e apenas pelo Master.
+// Subcoleções conhecidas são removidas ANTES do documento pai; apagar somente
+// o documento da empresa deixaria órfãos no Firestore.
+const DELETABLE_TENANT_STATUS=new Set(['teste','cancelado','suspenso','excluindo']);
+const TENANT_DELETE_BATCH_SIZE=110;
+function deletionInfo(text){const area=qs('#delete-progress');if(area)area.textContent=text;}
+function deletePlanForm(p){
+  if(!isMaster()||!p){toast('Somente o administrador Master pode excluir planos.',true);return;}
+  const used=st.tenants.filter(t=>t.planoId===p.id);
+  if(used.length){
+    modal('Plano vinculado a empresas',`<div class="notice"><strong>${esc(p.nome)}</strong> está associado a ${used.length} empresa(s):<br>${used.slice(0,12).map(t=>esc(t.nome)).join(', ')}${used.length>12?'…':''}<p style="margin:10px 0 0">Para excluir, edite os clientes e mude-os para outro plano ou exclua os cadastros de teste primeiro.</p></div><button id="modal-cancel" class="btn btn-ghost" type="button">Entendi</button>`);
+    qs('#modal-cancel').addEventListener('click',closeModal);return;
+  }
+  modal('Excluir plano',`<form id="delete-plan-form"><div class="notice"><strong>Exclusão definitiva de plano.</strong> Esta operação apaga o plano <strong>${esc(p.nome)}</strong> do Firestore, sem alterar planos já registrados em contratos (que são previamente verificados).</div><div class="field" style="margin-top:20px"><label>Digite o nome do plano para confirmar</label><input class="input" name="confirmacao" autocomplete="off" required placeholder="${esc(p.nome)}"></div><div class="modal-actions"><button type="button" id="modal-cancel" class="btn btn-ghost">Cancelar</button><button type="submit" class="btn btn-danger" id="delete-submit"><i data-lucide="trash-2" class="ico"></i>Excluir plano</button></div></form>`);
+  qs('#modal-cancel').addEventListener('click',closeModal);
+  qs('#delete-plan-form').addEventListener('submit',async e=>{
+    e.preventDefault();const f=e.currentTarget,btn=qs('#delete-submit');
+    if(f.elements.confirmacao.value.trim()!==p.nome){toast('Digite exatamente o nome do plano.',true);return;}
+    btn.disabled=true;
+    try{
+      const ref=doc(db,'saas_planos',p.id);
+      const [actual,linked]=await Promise.all([getDoc(ref),getDocsFromServer(query(collection(db,'lavajetcar_tenants'),where('planoId','==',p.id),limit(1)))]);
+      if(!actual.exists())throw Error('Esse plano já foi excluído.');
+      if(!linked.empty)throw Error('Há empresas vinculadas a esse plano. Transfira-as primeiro.');
+      await deleteDoc(ref);
+      await audit('plano.excluir',p.id);
+      closeModal();toast('Plano excluído com sucesso.');
+    }catch(err){console.error('Exclusão de plano falhou',err);toast(err.message||'Falha ao excluir plano.',true)}
+    finally{btn.disabled=false;}
+  });
+}
+
+async function deleteCollectionDocuments(col,label){
+  let removed=0;
+  for(let page=0;page<100;page++){
+    const snapshot=await getDocsFromServer(query(col,limit(TENANT_DELETE_BATCH_SIZE)));
+    if(snapshot.empty)return removed;
+    const b=writeBatch(db);
+    snapshot.docs.forEach(record=>b.delete(record.ref));
+    await b.commit();removed+=snapshot.size;
+    deletionInfo(`Removendo ${label}: ${removed} documento(s) processado(s)...`);
+  }
+  throw Error('Há muitos documentos para exclusão por navegador. A conta permaneceu bloqueada. Continue por backend seguro ou contate o suporte.');
+}
+async function deleteTenantData(t){
+  if(!isMaster())throw Error('Apenas o Master pode excluir empresas.');
+  const tenantRef=doc(db,'lavajetcar_tenants',t.id);
+  const tenantSnap=await getDoc(tenantRef);
+  if(!tenantSnap.exists())throw Error('Essa empresa não existe mais. Atualize a página.');
+  const current=tenantSnap.data();
+  if(!DELETABLE_TENANT_STATUS.has(current.status))throw Error('Primeiro altere a empresa para "Em teste", "Suspensa" ou "Cancelada". Empresas ativas não podem ser excluídas diretamente.');
+  // Bloqueia a exclusão quando existirem pagamentos concluídos, para não destruir
+  // a conciliação financeira de clientes reais.
+  const paymentCollection=collection(db,'saas_pagamentos');
+  const payments=await getDocsFromServer(query(paymentCollection,where('tenantId','==',t.id)));
+  const paid=payments.docs.filter(d=>d.data().status==='pago');
+  if(paid.length)throw Error(`Existem ${paid.length} recebimento(s) pago(s). A exclusão definitiva foi bloqueada para preservar o histórico financeiro. Mantenha a empresa cancelada.`);
+  if(current.status!=='excluindo'){
+    const b=writeBatch(db);
+    b.update(tenantRef,{status:'excluindo',exclusaoIniciadaEm:now(),exclusaoPor:st.user.uid,atualizadoEm:now()});
+    b.delete(doc(db,'saas_publicos',t.id));
+    await b.commit();
+  }
+  const removed={};
+  // Importante: apagar pai não remove subcoleções do Firestore.
+  for(const [key,label] of TENANT_COLLECTIONS){
+    deletionInfo(`Removendo ${label}...`);
+    removed[key]=await deleteCollectionDocuments(collection(db,'lavajetcar_tenants',t.id,key),label);
+  }
+  const membersQuery=query(collection(db,'saas_membros'),where('tenantId','==',t.id));
+  const membershipBefore=await getDocsFromServer(membersQuery);
+  const authAccounts=membershipBefore.docs.map(x=>({uid:x.id,email:x.data().email||''}));
+  removed.membros=await deleteCollectionDocuments(membersQuery,'vínculos de usuários');
+  removed.chamados=await deleteCollectionDocuments(query(collection(db,'saas_chamados'),where('tenantId','==',t.id)),'chamados');
+  // Os pagamentos não pagos são de teste. Pagamentos pagos impedem a operação.
+  removed.pagamentos=await deleteCollectionDocuments(query(paymentCollection,where('tenantId','==',t.id)),'recebimentos pendentes');
+  deletionInfo('Finalizando exclusão da empresa e desativando o link...');
+  const finish=writeBatch(db);
+  finish.delete(doc(db,'saas_publicos',t.id));
+  finish.delete(tenantRef);
+  await finish.commit();
+  delete st.measurements[t.id];
+  await audit('cliente.excluir',t.id);
+  return {removed,ownerUid:current.ownerUid,authAccounts};
+}
+function deleteTenantForm(t){
+  if(!isMaster()||!t){toast('Somente o Master pode excluir empresas.',true);return;}
+  if(!DELETABLE_TENANT_STATUS.has(t.status)){
+    toast('Para excluir com segurança, altere primeiro o status para Em teste, Suspensa ou Cancelada.',true);return;
+  }
+  const resuming=t.status==='excluindo';
+  modal(resuming?'Retomar exclusão interrompida':'Excluir estabelecimento de teste',`<form id="delete-tenant-form"><div class="notice" style="border-color:#774050"><strong>${esc(t.nome)}</strong> (<code>${esc(t.id)}</code>)<p style="margin:10px 0">${resuming?'Esta empresa já foi bloqueada. Retomar removerá os registros restantes.':'Exclusão permanente. O login e agendamento da empresa serão bloqueados imediatamente. Serão removidos os documentos das coleções usadas pelo sistema, os vínculos dos usuários, chamados e recebimentos não pagos.'}</p><p style="margin:10px 0">Recebimentos <strong>pagos</strong> impedem a exclusão. Contas do <strong>Firebase Authentication não serão apagadas</strong>; deverão ser removidas manualmente no Console para reutilizar os e-mails. Registros em subcoleções desconhecidas ou legadas exigem revisão separada.</p></div><div class="field" style="margin-top:20px"><label>Digite o identificador <strong>${esc(t.id)}</strong> para confirmar</label><input class="input" name="confirmacao" autocomplete="off" required placeholder="${esc(t.id)}"></div><p id="delete-progress" class="caption" role="status"></p><div class="modal-actions"><button type="button" id="modal-cancel" class="btn btn-ghost">Cancelar</button><button type="submit" id="delete-submit" class="btn btn-danger"><i data-lucide="trash-2" class="ico"></i>${resuming?'Retomar exclusão':'Excluir empresa e dados'}</button></div></form>`);
+  qs('#modal-cancel').addEventListener('click',closeModal);
+  qs('#delete-tenant-form').addEventListener('submit',async e=>{
+    e.preventDefault();const f=e.currentTarget,btn=qs('#delete-submit');
+    if(f.elements.confirmacao.value.trim()!==t.id){toast('Identificador incorreto. Nenhum dado foi removido.',true);return;}
+    btn.disabled=true;qs('#modal-cancel').disabled=true;
+    try{
+      deletionInfo('Verificando segurança e pagamentos...');
+      const result=await deleteTenantData(t);
+      closeModal();
+      modal('Empresa excluída',`<div class="notice"><strong>${esc(t.nome)}</strong> foi removida das coleções utilizadas pelo Lava Jet Car e seu link foi desativado.<p style="margin-top:12px">Os logins criados no Firebase Authentication <strong>não são removidos automaticamente</strong>. Para excluí-los, abra Authentication → Usuários no Firebase Console. UID do administrador anterior:</p><input class="input" readonly value="${esc(result.ownerUid||'não informado')}" onclick="this.select()">${result.authAccounts.length?`<p style="margin-top:10px">Outras contas desvinculadas (UIDs para conferência):</p><textarea class="input" readonly rows="3" onclick="this.select()">${esc(result.authAccounts.map(a=>a.email?`${a.email} · ${a.uid}`:a.uid).join('\n'))}</textarea>`:''}<p style="margin:10px 0 0">A trilha básica de auditoria permanece, e dados de coleções desconhecidas precisam de verificação.</p></div><button type="button" class="btn btn-primary" id="modal-cancel">Concluir</button>`);
+      qs('#modal-cancel').addEventListener('click',closeModal);
+      toast('Empresa de teste removida do painel.');
+    }catch(err){console.error('Exclusão incompleta',err);deletionInfo('Falha: '+(err.message||err.code)+'. Se a exclusão já começou, clique em Retomar exclusão na lista de clientes.');toast(err.message||'Erro ao excluir empresa.',true);}
+    finally{btn.disabled=false;const cancel=qs('#modal-cancel');if(cancel)cancel.disabled=false;}
+  });
+}
+
 function planForm(p=null){if(!isMaster()){toast('Somente o Master edita planos.',true);return}modal(p?'Editar plano':'Novo plano comercial',`<form id="modal-form" class="form-grid">${fieldsForm('nome',p?.nome||'','text','required maxlength="75"')}${fieldsForm('preco',p?.preco??0,'number','min="0" step="0.01" required')}
   ${fieldsForm('usuarios',p?.limites?.usuarios??3,'number','min="0" max="10000" required')}${fieldsForm('lavagensMes',p?.limites?.lavagensMes??500,'number','min="0" max="9999999" required')}
   <div class="field span2"><label>Descrição</label><textarea class="input" name="descricao" maxlength="350">${esc(p?.descricao||'')}</textarea></div>
@@ -231,9 +413,16 @@ async function audit(acao,alvo){try{await addDoc(collection(db,'saas_auditoria')
 function csvCell(v){let x=String(v??'');if(/^[=+@\-\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'}
 function exportClients(){if(!can('clientes'))return;const rows=[['Estabelecimento','Identificador','Responsável','Email','CNPJ','WhatsApp','Plano','Mensalidade','Status','Vencimento'],...st.tenants.map(t=>[t.nome,t.id,t.responsavel,t.email,t.cnpj,t.whatsapp,displayPlan(t),t.valorMensal,t.status,t.proximoVencimento])];const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');const file=new Blob([csv],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(file);const a=document.createElement('a');a.href=u;a.download='LavaJetCar_Clientes_'+isoDay()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
 qs('#btn-export-clients').addEventListener('click',exportClients);
+qs('#btn-audit-all').addEventListener('click',measureAllTenants);
+qs('#btn-sync-public').addEventListener('click',async()=>{if(!isMaster())return;const btn=qs('#btn-sync-public');btn.disabled=true;try{for(let i=0;i<st.tenants.length;i+=250){const b=writeBatch(db);for(const t of st.tenants.slice(i,i+250)){b.set(doc(db,'saas_publicos',t.id),{nome:t.nome,status:t.status,agendaOnline:t.recursos?.agendaOnline===true,atualizadoEm:now()})}await b.commit()}toast('Links sincronizados. Agendamentos sem plano estão bloqueados.')}catch(err){toast(err.message,true)}finally{btn.disabled=false}});
 ['client-search','client-status','subs-search','ticket-search','ticket-filter'].forEach(id=>qs('#'+id).addEventListener('input',render));
 qs('#quick-new-client').addEventListener('click',()=>tenantForm());
-document.addEventListener('click',async e=>{const button=e.target.closest('button[data-action],button[data-edit-client],button[data-link-client],button[data-public-link],button[data-open-client],button[data-edit-plan],button[data-edit-payment],button[data-edit-agent],button[data-open-ticket]');if(!button)return;try{
+document.addEventListener('click',async e=>{const button=e.target.closest('button[data-action],button[data-edit-client],button[data-link-client],button[data-public-link],button[data-open-client],button[data-edit-plan],button[data-edit-payment],button[data-edit-agent],button[data-open-ticket],button[data-diagnose],button[data-detail-refresh],button[data-initialize-counters],button[data-delete-plan],button[data-delete-client]');if(!button)return;try{
+  if(button.dataset.deletePlan)return deletePlanForm(planById(button.dataset.deletePlan));
+  if(button.dataset.deleteClient)return deleteTenantForm(tenantById(button.dataset.deleteClient));
+  if(button.dataset.diagnose)return detailTenant(tenantById(button.dataset.diagnose));
+  if(button.dataset.detailRefresh)return detailTenant(tenantById(button.dataset.detailRefresh),true);
+  if(button.dataset.initializeCounters)return initCounters(tenantById(button.dataset.initializeCounters));
   const act=button.dataset.action;if(act==='create-client')return tenantForm();if(act==='create-plan')return planForm();if(act==='seed-plans')return await seedPlans();if(act==='create-payment')return paymentForm();if(act==='create-agent')return agentForm();
   if(button.dataset.editClient)return tenantForm(tenantById(button.dataset.editClient));
   if(button.dataset.openClient){const link=buildTenantUrl(tenantById(button.dataset.openClient));window.open(link,'_blank','noopener,noreferrer');return}

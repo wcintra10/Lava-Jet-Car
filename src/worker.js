@@ -15,6 +15,19 @@ function baseHeaders() {
   };
 }
 
+const FIREBASE_PROJECT='lava-jet-car';
+const FIREBASE_API_KEY='AIzaSyBEYwiRRnauLt3HZ3luv-R5S0pmbLBZX9g';
+async function isBookingPlanActive(slug) {
+  // Apenas saas_publicos/{slug}, onde as Rules permitem GET anônimo.
+  const path=`https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents/saas_publicos/${encodeURIComponent(slug)}?key=${FIREBASE_API_KEY}`;
+  const response=await fetch(path,{headers:{Accept:'application/json'}});
+  if(!response.ok)return false; // falha fechada
+  const doc=await response.json();
+  return ['ativo','teste'].includes(doc.fields?.status?.stringValue) && doc.fields?.agendaOnline?.booleanValue===true;
+}
+function planDisabledPage() {
+  return new Response('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agendamento indisponível</title><body style="background:#0a1321;color:#eaf5ff;font:16px system-ui;display:grid;place-items:center;min-height:100vh"><main style="padding:35px;text-align:center;max-width:520px"><h1>Agendamento indisponível</h1><p>Este estabelecimento não possui agendamento online habilitado no plano ou a assinatura está inativa.</p><p>Contate o estabelecimento para mais informações.</p></main></body></html>',{status:403,headers:{...baseHeaders(),'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}});
+}
 function disabledPage() {
   const html = `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -95,6 +108,7 @@ export default {
       if (path !== canonical || url.searchParams.has('tenant') || url.searchParams.has('agendar')) {
         return redirectTo(url.origin, canonical);
       }
+      if(booking){try{if(!(await isBookingPlanActive(slug)))return planDisabledPage()}catch(e){console.error('Falha ao conferir plano',e);return planDisabledPage()}}
       return serveHtml(request, env, '/index.html');
     }
 
