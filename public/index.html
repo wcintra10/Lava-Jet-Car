@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lava Jet Car | Gestão de Lava Jato & Estética Automotiva</title>
+  <meta name="theme-color" content="#0d111a" />
+  <link id="tenant-pwa-manifest" rel="manifest" href="/static/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/static/icon-192.png" />
+  <script>
+  (function(){
+    const m = location.pathname.match(/^\/c\/([a-z0-9][a-z0-9-]{2,49})(?:\/|$)/);
+    if(m){const l=document.getElementById("tenant-pwa-manifest"); l.href="/c/"+m[1]+"/manifest.webmanifest";}
+  })();
+  </script>
 
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -467,6 +476,11 @@
           <span>Acessar Painel Lava Jet Car</span>
         </button>
 
+        <div class="pt-2">
+          <button type="button" onclick="installTenantApp()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 text-xs font-bold hover:bg-cyan-500/20 transition">
+            <i data-lucide="smartphone" class="w-4 h-4"></i> Instalar aplicativo no celular / tablet
+          </button>
+        </div>
         <div class="pt-2 text-center">
           <span class="text-[11px] text-slate-500">Acesso restrito a usuários autorizados</span>
         </div>
@@ -541,7 +555,7 @@
       <!-- Nao liberar agendamentos ate carregar dados atualizados do Firebase -->
       <div id="pub-loading-card" class="hidden bg-graphite-900 border border-cyan-500/30 rounded-3xl p-6 text-center space-y-3">
         <i data-lucide="loader-circle" class="w-8 h-8 text-cyan-400 inline-block animate-spin"></i>
-        <p id="pub-loading-text" class="text-sm text-slate-300">Consultando serviços, horarios e vagas no Firebase...</p>
+        <p id="pub-loading-text" class="text-sm text-slate-300">Consultando serviços, horarios e vagas no sistema...</p>
       </div>
 
       <!-- Mensagem se Agendamento Online estiver pausado -->
@@ -788,6 +802,9 @@
             <span class="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">Admin</span>
           </button>
 
+          <button data-target="auditoria" class="nav-btn hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-graphite-800/80 border border-transparent transition cursor-pointer">
+            <i data-lucide="history" class="w-4 h-4 shrink-0"></i><span>13. Auditoria</span>
+          </button>
           <button data-target="suporte" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-graphite-800/80 border border-transparent transition cursor-pointer">
             <i data-lucide="headset" class="w-4 h-4 shrink-0"></i><span>12. Central de Suporte</span>
           </button>
@@ -807,11 +824,14 @@
                 <span id="current-user-role-badge" class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-400 text-[9px] font-bold shrink-0">Admin</span>
               </div>
               <p id="current-user-email" class="text-[11px] text-slate-400 truncate mt-0.5">admin@lavajetcar.com.br</p>
-              <p id="connection-mode-label" class="text-[10px] text-emerald-400 font-medium mt-0.5">Firebase Cloud</p>
+              <p id="connection-mode-label" class="text-[10px] text-emerald-400 font-medium mt-0.5">Sincronização segura</p>
             </div>
           </div>
         </div>
 
+        <button type="button" onclick="installTenantApp()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 text-xs font-semibold">
+          <i data-lucide="download" class="w-4 h-4"></i> Instalar aplicativo
+        </button>
         <button id="logout-btn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-graphite-850 hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 border border-graphite-800 hover:border-rose-500/30 text-xs font-semibold transition cursor-pointer">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
           <span>Sair do Sistema</span>
@@ -2032,6 +2052,30 @@
         </section>
 
 
+        <!-- AUDITORIA DO ESTABELECIMENTO: leitura exclusiva do administrador principal. -->
+        <section id="view-auditoria" class="module-view hidden space-y-5">
+          <div class="rounded-2xl bg-graphite-900 border border-graphite-800 p-6 space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+              <div>
+                <h3 class="text-white font-extrabold text-lg flex items-center gap-2"><i data-lucide="history" class="w-5 h-5 text-cyan-400"></i> Historico de alteracoes e exclusoes</h3>
+                <p class="text-xs text-slate-400 mt-1">Consulte quem alterou, o registro e os valores antes e depois. Somente o administrador principal pode consultar.</p>
+              </div>
+              <button type="button" onclick="loadTenantAudit()" class="rounded-xl bg-cyan-500 text-slate-950 px-4 py-2 text-sm font-bold">Atualizar historico</button>
+            </div>
+            <p class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">Historico operacional registrado pelo aplicativo. Para auditoria inviolavel e cobertura de importacoes, agendamentos anonimos e acessos externos, e necessario backend com trilha independente.</p>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="audit-search" oninput="renderTenantAudit()" placeholder="Buscar usuario, registro ou modulo" class="empresa-field flex-1" />
+              <select id="audit-action-filter" onchange="renderTenantAudit()" class="empresa-field sm:w-48"><option value="">Todas as acoes</option><option value="criar">Criacoes</option><option value="alterar">Alteracoes</option><option value="excluir">Exclusoes</option><option value="revogar">Revogacoes</option></select>
+            </div>
+            <p id="audit-summary" class="text-xs text-slate-400">Clique em Atualizar historico para consultar.</p>
+            <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead><tr class="border-b border-graphite-700 text-slate-400 uppercase"><th class="py-3 px-2">Data</th><th class="py-3 px-2">Usuario</th><th class="py-3 px-2">Acao</th><th class="py-3 px-2">Modulo / ID</th><th class="py-3 px-2">Detalhes</th></tr></thead><tbody id="audit-list-body" class="divide-y divide-graphite-800"><tr><td colspan="5" class="py-8 text-center text-slate-500">Nenhum historico consultado.</td></tr></tbody></table></div>
+          </div>
+          <div id="audit-detail-box" class="hidden rounded-2xl border border-cyan-500/30 bg-graphite-900 p-5 space-y-3">
+            <div class="flex justify-between gap-3 items-center"><h3 id="audit-detail-title" class="font-bold text-white">Comparacao de dados</h3><button type="button" onclick="document.getElementById('audit-detail-box').classList.add('hidden')" class="text-slate-400 text-xs">Fechar</button></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><div><p class="text-sm font-bold text-amber-300 mb-2">Antes</p><pre id="audit-before" class="text-xs text-slate-300 whitespace-pre-wrap break-words overflow-y-auto max-h-96 bg-graphite-950 p-3 rounded-xl"></pre></div><div><p class="text-sm font-bold text-emerald-300 mb-2">Depois</p><pre id="audit-after" class="text-xs text-slate-300 whitespace-pre-wrap break-words overflow-y-auto max-h-96 bg-graphite-950 p-3 rounded-xl"></pre></div></div>
+          </div>
+        </section>
+
         <!-- ===============================================================
              MÓDULO 9: AGENDAMENTO ONLINE (LINK DO CLIENTE, HORÁRIOS E VAGAS)
         ================================================================ -->
@@ -2364,8 +2408,8 @@
                     <i data-lucide="cloud" class="w-5 h-5"></i>
                   </div>
                 </div>
-                <p id="bkp-kpi-source" class="text-base font-extrabold text-white mt-3">Firebase Cloud</p>
-                <p class="text-xs text-slate-400 mt-1">Firebase: lava-jet-car (base independente)</p>
+                <p id="bkp-kpi-source" class="text-base font-extrabold text-white mt-3">Sincronização segura</p>
+                <p class="text-xs text-slate-400 mt-1">Ambiente protegido por empresa</p>
               </div>
             </div>
 
@@ -2604,7 +2648,7 @@
               <h3 class="text-2xl font-display font-extrabold text-white">Configurações da Empresa</h3>
               <p class="text-sm text-slate-400 mt-1">Personalize o nome, o logotipo e os dados que identificam seu lava-jato.</p>
             </div>
-            <span id="empresa-salvamento-status" class="text-xs font-medium text-slate-400">Sincronização via Firebase Cloud</span>
+            <span id="empresa-salvamento-status" class="text-xs font-medium text-slate-400">Dados sincronizados com segurança</span>
           </div>
 
           <form id="empresa-config-form" class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-6">
@@ -2667,7 +2711,7 @@
                 </div>
                 <label for="empresa-logo-input" class="block cursor-pointer text-center px-4 py-3 rounded-xl bg-graphite-800 hover:bg-graphite-700 border border-cyan-500/30 text-sm font-bold text-cyan-300 transition"><i data-lucide="upload-cloud" class="w-4 h-4 inline-block align-middle mr-1"></i> Enviar logotipo</label>
                 <input id="empresa-logo-input" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
-                <p class="text-[11px] text-slate-400 leading-relaxed">PNG, JPG ou WEBP. A imagem será redimensionada e comprimida antes de salvar, sem precisar ativar o Firebase Storage.</p>
+                <p class="text-[11px] text-slate-400 leading-relaxed">PNG, JPG ou WEBP. A imagem será redimensionada e comprimida antes de salvar, sem necessidade de envio de arquivos para armazenamento externo.</p>
                 <button type="button" id="empresa-remover-logo-btn" class="w-full px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-300 text-xs font-semibold">Remover logotipo</button>
                 <div class="border-t border-graphite-800 pt-4 space-y-2">
                   <p class="text-xs font-bold text-white">Prévia do cadastro</p>
@@ -2680,377 +2724,6 @@
           </form>
         </section>
 
-        <!-- ===============================================================
-             MÓDULO 12: INFRAESTRUTURA, LIMITES & PLANOS (EXCLUSIVO MASTER)
-        ================================================================ -->
-        <section id="view-infraestrutura" class="module-view hidden space-y-6">
-          
-          <!-- Banner Exclusivo Administrador Master -->
-          <div class="bg-gradient-to-r from-graphite-900 via-graphite-900 to-amber-950/30 border border-amber-500/40 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">
-                  <i data-lucide="crown" class="w-3 h-3"></i> Exclusivo Administrador Master
-                </span>
-                <span class="text-xs text-slate-400 font-mono">wcintra10@gmail.com</span>
-              </div>
-              <h3 class="text-base sm:text-lg font-extrabold text-white">Monitoramento de Banco de Dados (Firebase) & Hospedagem (Vercel)</h3>
-              <p class="text-xs text-slate-400">Acompanhe o espaço utilizado em tempo real, os limites das contas gratuitas e os planos disponíveis caso precise expandir.</p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button type="button" onclick="renderInfrastructureSection(); showToast('Medição de armazenamento atualizada!', 'info');" class="px-3.5 py-2 rounded-xl bg-graphite-850 hover:bg-graphite-800 border border-graphite-700 text-xs font-bold text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-cyan-400"></i>
-                <span>Recalcular</span>
-              </button>
-              <a href="https://console.firebase.google.com/project/lava-jet-car/usage" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-xs transition flex items-center gap-1.5">
-                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                <span>Console Firebase</span>
-              </a>
-              <a href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-bold text-xs transition flex items-center gap-1.5">
-                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                <span>Painel Vercel</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- ABAS DO MÓDULO INFRAESTRUTURA -->
-          <div class="flex flex-wrap items-center gap-2 border-b border-graphite-800 pb-3">
-            <button data-module="infraestrutura" data-tab="consumo_atual" onclick="switchModuleTab('infraestrutura', 'consumo_atual')" class="module-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-slate-950 transition cursor-pointer flex items-center gap-1.5">
-              <i data-lucide="activity" class="w-4 h-4"></i>
-              <span>Tamanho Atual & Limites</span>
-            </button>
-            <button data-module="infraestrutura" data-tab="planos_limites" onclick="switchModuleTab('infraestrutura', 'planos_limites')" class="module-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-graphite-900 text-slate-400 hover:text-white border border-graphite-800 transition cursor-pointer flex items-center gap-1.5">
-              <i data-lucide="credit-card" class="w-4 h-4"></i>
-              <span>Planos Disponíveis para Assinar</span>
-            </button>
-          </div>
-
-          <!-- ABA 11.1: TAMANHO ATUAL & LIMITES (FIREBASE + VERCEL) -->
-          <div data-tab-panel="infraestrutura:consumo_atual" class="space-y-6">
-            
-            <!-- 4 KPIs Principais de Infraestrutura -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Banco Firebase Usado</span>
-                  <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
-                    <i data-lucide="flame" class="w-5 h-5"></i>
-                  </div>
-                </div>
-                <p id="infra-fb-used-size" class="text-2xl font-extrabold text-white mt-3">0 KB</p>
-                <p id="infra-fb-used-pct" class="text-xs text-emerald-400 font-semibold mt-1">0,00% de 1 GiB (Grátis)</p>
-              </div>
-
-              <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Documentos no Banco</span>
-                  <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
-                    <i data-lucide="layers" class="w-5 h-5"></i>
-                  </div>
-                </div>
-                <p id="infra-fb-total-docs" class="text-2xl font-extrabold text-white mt-3">0 docs</p>
-                <p id="infra-fb-remaining-washes" class="text-xs text-slate-400 mt-1">Espaço para +1.000.000 lavagens</p>
-              </div>
-
-              <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold uppercase tracking-wider text-blue-400">Tamanho App na Vercel</span>
-                  <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
-                    <i data-lucide="globe" class="w-5 h-5"></i>
-                  </div>
-                </div>
-                <p id="infra-vercel-app-size" class="text-2xl font-extrabold text-white mt-3">0 KB</p>
-                <p class="text-xs text-emerald-400 font-semibold mt-1">Limite Deploy: 100 MB (Hobby)</p>
-              </div>
-
-              <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Tráfego Vercel Grátis</span>
-                  <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
-                    <i data-lucide="gauge" class="w-5 h-5"></i>
-                  </div>
-                </div>
-                <p id="infra-vercel-est-visits" class="text-2xl font-extrabold text-white mt-3">~250 mil</p>
-                <p class="text-xs text-slate-400 mt-1">Acessos/mês dentro dos 100 GB</p>
-              </div>
-            </div>
-
-            <!-- BLOCO DETALHADO 1: FIREBASE CLOUD FIRESTORE -->
-            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-6 space-y-5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
-                    <span>1. Firebase Cloud Firestore — Armazenamento e Cotas Diárias (Projeto: lava-jet-car)</span>
-                  </h3>
-                  <p class="text-xs text-slate-400 mt-0.5">Cálculo oficial baseado no tamanho real dos documentos armazenados + metadados do Firestore</p>
-                </div>
-                <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold self-start">
-                  Plano Atual: Spark (Gratuito)
-                </span>
-              </div>
-
-              <!-- Barras de Progresso dos Limites do Firebase -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="font-bold text-slate-200">Armazenamento Total (Storage)</span>
-                    <span id="infra-fb-storage-ratio" class="font-mono text-cyan-400 font-bold">0 KB / 1.024 MB (1 GiB)</span>
-                  </div>
-                  <div class="w-full h-2.5 rounded-full bg-graphite-950 overflow-hidden">
-                    <div id="infra-fb-storage-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 1%"></div>
-                  </div>
-                  <p class="text-[11px] text-slate-400">Limite gratuito total do banco de dados no plano Spark: <strong>1 GiB (1.073.741.824 bytes)</strong>.</p>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="font-bold text-slate-200">Leituras por Abertura do Painel</span>
-                    <span id="infra-fb-reads-ratio" class="font-mono text-amber-300 font-bold">0 / 50.000 leituras/dia</span>
-                  </div>
-                  <div class="w-full h-2.5 rounded-full bg-graphite-950 overflow-hidden">
-                    <div id="infra-fb-reads-bar" class="h-full bg-gradient-to-r from-amber-500 to-cyan-400 rounded-full transition-all duration-500" style="width: 1%"></div>
-                  </div>
-                  <p id="infra-fb-opens-per-day" class="text-[11px] text-slate-400">Permite abrir o sistema centenas de vezes por dia gratuitamente.</p>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="font-bold text-slate-200">Gravações Registradas Hoje</span>
-                    <span id="infra-fb-writes-ratio" class="font-mono text-emerald-400 font-bold">0 / 20.000 gravações/dia</span>
-                  </div>
-                  <div class="w-full h-2.5 rounded-full bg-graphite-950 overflow-hidden">
-                    <div id="infra-fb-writes-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 1%"></div>
-                  </div>
-                  <p class="text-[11px] text-slate-400">Cada nova lavagem, agendamento ou despesa consome 1 a 2 gravações.</p>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="font-bold text-slate-200">Autenticação (Usuários Cadastrados)</span>
-                    <span id="infra-fb-auth-ratio" class="font-mono text-blue-400 font-bold">0 / 50.000 usuários/mês</span>
-                  </div>
-                  <div class="w-full h-2.5 rounded-full bg-graphite-950 overflow-hidden">
-                    <div id="infra-fb-auth-bar" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 1%"></div>
-                  </div>
-                  <p class="text-[11px] text-slate-400">Logins com e-mail e senha são 100% gratuitos até 50 mil usuários ativos/mês.</p>
-                </div>
-              </div>
-
-              <!-- Tabela Detalhada de Tamanho por Coleção -->
-              <div class="pt-2">
-                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Detalhamento do Tamanho por Coleção no Firestore</h4>
-                <div class="overflow-x-auto">
-                  <table class="w-full text-left border-collapse">
-                    <thead>
-                      <tr class="border-b border-graphite-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        <th class="py-3 px-3">Coleção Firestore</th>
-                        <th class="py-3 px-3">Módulo</th>
-                        <th class="py-3 px-3">Documentos</th>
-                        <th class="py-3 px-3">Média / Doc</th>
-                        <th class="py-3 px-3">Tamanho Total</th>
-                        <th class="py-3 px-3 text-right">% do Banco</th>
-                      </tr>
-                    </thead>
-                    <tbody id="infra-collections-table-body" class="divide-y divide-graphite-800/70 text-sm">
-                      <!-- Preenchido via JS -->
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <!-- BLOCO DETALHADO 2: VERCEL HOSTING -->
-            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-6 space-y-5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <i data-lucide="triangle" class="w-5 h-5 text-cyan-400"></i>
-                    <span>2. Vercel — Hospedagem Web, Tamanho do Código e Limites</span>
-                  </h3>
-                  <p class="text-xs text-slate-400 mt-0.5">Arquitetura Single-File Estática: zero consumo de servidor backend ou minutos de build</p>
-                </div>
-                <span class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold self-start">
-                  Plano Atual: Hobby (Gratuito)
-                </span>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
-                  <span class="text-xs font-bold text-slate-300 block">Tamanho do Arquivo Principal</span>
-                  <p id="infra-vercel-html-detail" class="text-lg font-extrabold text-cyan-400">0 KB</p>
-                  <p class="text-[11px] text-slate-400">Limite máximo por deploy na Vercel Hobby: <strong>100 MB</strong> (usando menos de 0,4%).</p>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
-                  <span class="text-xs font-bold text-slate-300 block">Largura de Banda Mensal (CDN)</span>
-                  <p class="text-lg font-extrabold text-emerald-400">100 GB / mês grátis</p>
-                  <p id="infra-vercel-bandwidth-hint" class="text-[11px] text-slate-400">Suporta centenas de milhares de aberturas mensais do painel e agendamento.</p>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
-                  <span class="text-xs font-bold text-slate-300 block">Domínios & SSL HTTPS</span>
-                  <p class="text-lg font-extrabold text-white">Até 50 domínios grátis</p>
-                  <p class="text-[11px] text-slate-400">Certificado SSL automático e rede global CDN inclusos sem custo.</p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- ABA 11.2: PLANOS DISPONÍVEIS PARA ASSINAR (FIREBASE & VERCEL) -->
-          <div data-tab-panel="infraestrutura:planos_limites" class="hidden space-y-6">
-            
-            <!-- SEÇÃO A: PLANOS DO GOOGLE FIREBASE -->
-            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-6 space-y-5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                    <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
-                    <span>Planos do Google Firebase (Banco de Dados Firestore & Login)</span>
-                  </h3>
-                  <p class="text-xs text-slate-400 mt-0.5">Compare o plano gratuito atual com o plano sob demanda caso o volume de dados cresça</p>
-                </div>
-                <a href="https://console.firebase.google.com/project/lava-jet-car/overview" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition inline-flex items-center gap-1.5 self-start">
-                  <span>Gerenciar Plano no Firebase</span>
-                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                </a>
-              </div>
-
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <!-- Firebase Spark -->
-                <div class="p-6 rounded-2xl bg-graphite-850 border-2 border-emerald-500/40 flex flex-col justify-between space-y-4">
-                  <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                      <span class="text-lg font-extrabold text-white">Plano Spark (Gratuito)</span>
-                      <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold">Plano Atual</span>
-                    </div>
-                    <p class="text-3xl font-extrabold text-emerald-400">US$ 0 <span class="text-xs font-normal text-slate-400">/ mês (Sem cartão)</span></p>
-                    <ul class="space-y-2 text-xs text-slate-300 pt-2 border-t border-graphite-800">
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Armazenamento Firestore:</strong> 1 GiB (~1.024 MB)</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Leituras de Dados:</strong> 50.000 por dia (~1,5 milhão/mês)</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Gravações de Dados:</strong> 20.000 por dia (~600 mil/mês)</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Exclusões de Dados:</strong> 20.000 por dia</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Transferência de Rede:</strong> 10 GiB por mês</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Firebase Auth (Logins):</strong> Até 50.000 usuários/mês</span></li>
-                    </ul>
-                  </div>
-                  <p class="text-[11px] text-slate-400 pt-3 border-t border-graphite-800">
-                    Ideal para operar 1 a 3 unidades de lava jato com milhares de atendimentos mensais sem pagar nada.
-                  </p>
-                </div>
-
-                <!-- Firebase Blaze -->
-                <div class="p-6 rounded-2xl bg-graphite-850 border border-amber-500/40 flex flex-col justify-between space-y-4">
-                  <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                      <span class="text-lg font-extrabold text-white">Plano Blaze (Pague pelo Uso)</span>
-                      <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-bold">Escala Ilimitada</span>
-                    </div>
-                    <p class="text-3xl font-extrabold text-amber-400">US$ 0 fixo <span class="text-xs font-normal text-slate-400">+ excedente usado</span></p>
-                    <ul class="space-y-2 text-xs text-slate-300 pt-2 border-t border-graphite-800">
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Mantém 100% da cota grátis do Spark</strong> todos os dias/meses</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Armazenamento extra:</strong> ~US$ 0,15 por GiB/mês</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Leituras extras:</strong> ~US$ 0,03 a cada 100.000 leituras</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Gravações extras:</strong> ~US$ 0,09 a cada 100.000 gravações</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Rede extra:</strong> ~US$ 0,12 por GiB transferido</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Controle de Gastos:</strong> Permite configurar alertas de orçamento (não são teto de cobrança)</span></li>
-                    </ul>
-                  </div>
-                  <p class="text-[11px] text-slate-400 pt-3 border-t border-graphite-800">
-                    Os custos do plano Blaze dependem do consumo real, dos serviços ativados e da tabela vigente do Firebase.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- SEÇÃO B: PLANOS DA VERCEL -->
-            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-6 space-y-5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                    <i data-lucide="triangle" class="w-5 h-5 text-cyan-400"></i>
-                    <span>Planos da Vercel (Hospedagem do Sistema Web)</span>
-                  </h3>
-                  <p class="text-xs text-slate-400 mt-0.5">Compare a hospedagem gratuita com o plano comercial caso queira vender o sistema para outros lava jatos</p>
-                </div>
-                <a href="https://vercel.com/account/billing" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition inline-flex items-center gap-1.5 self-start">
-                  <span>Ver Planos no Painel Vercel</span>
-                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                </a>
-              </div>
-
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <!-- Vercel Hobby -->
-                <div class="p-6 rounded-2xl bg-graphite-850 border-2 border-cyan-500/40 flex flex-col justify-between space-y-4">
-                  <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                      <span class="text-lg font-extrabold text-white">Plano Hobby (Gratuito)</span>
-                      <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[11px] font-bold">Plano Atual</span>
-                    </div>
-                    <p class="text-3xl font-extrabold text-cyan-400">US$ 0 <span class="text-xs font-normal text-slate-400">/ mês</span></p>
-                    <ul class="space-y-2 text-xs text-slate-300 pt-2 border-t border-graphite-800">
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span><strong>Largura de Banda:</strong> 100 GB / mês incluídos</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span><strong>Requisições Edge CDN:</strong> 1.000.000 / mês</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span><strong>Deploys:</strong> Ilimitados (até 100 atualizações/dia)</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span><strong>Domínio Próprio + SSL:</strong> Incluso gratuitamente</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Termo de Uso:</strong> Uso próprio / não-comercial</span></li>
-                    </ul>
-                  </div>
-                  <p class="text-[11px] text-slate-400 pt-3 border-t border-graphite-800">
-                    Perfeito para uso interno do seu próprio lava jato e agendamento online dos seus clientes.
-                  </p>
-                </div>
-
-                <!-- Vercel Pro -->
-                <div class="p-6 rounded-2xl bg-graphite-850 border border-blue-500/40 flex flex-col justify-between space-y-4">
-                  <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                      <span class="text-lg font-extrabold text-white">Plano Pro (Comercial / SaaS)</span>
-                      <span class="px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 text-[11px] font-bold">Comercial</span>
-                    </div>
-                    <p class="text-3xl font-extrabold text-blue-400">US$ 20 <span class="text-xs font-normal text-slate-400">/ mês (~R$ 115/mês)</span></p>
-                    <ul class="space-y-2 text-xs text-slate-300 pt-2 border-t border-graphite-800">
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-400 shrink-0"></i> <span><strong>Licença Comercial Oficial:</strong> Liberado para vender como SaaS</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-400 shrink-0"></i> <span><strong>Largura de Banda:</strong> 1 TB (1.000 GB) / mês (10x maior)</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-400 shrink-0"></i> <span><strong>Requisições Edge CDN:</strong> 10.000.000 / mês</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-400 shrink-0"></i> <span><strong>Proteção DDoS & Firewall:</strong> Avançados + suporte prioritário</span></li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-400 shrink-0"></i> <span><strong>Colaboração:</strong> Adição de membros na equipe de desenvolvimento</span></li>
-                    </ul>
-                  </div>
-                  <p class="text-[11px] text-slate-400 pt-3 border-t border-graphite-800">
-                    Antes de comercializar para terceiros, revise as condições vigentes do plano de hospedagem.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Guia Prático de Decisão -->
-            <div class="bg-graphite-900 border border-cyan-500/30 rounded-2xl p-6 space-y-3">
-              <h4 class="text-sm font-bold text-cyan-400 flex items-center gap-2">
-                <i data-lucide="lightbulb" class="w-4 h-4"></i>
-                <span>Resumo Prático: Quando preciso assinar algum plano?</span>
-              </h4>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-300">
-                <div class="p-3.5 rounded-xl bg-graphite-850 border border-graphite-800">
-                  <strong class="text-white block mb-1">1. Uso apenas no Lava Jet Car</strong>
-                  Continue nos planos gratuitos (<strong>Firebase Spark + Vercel Hobby</strong>). Você tem 1 GiB de banco e 100 GB de tráfego mensal sem custo.
-                </div>
-                <div class="p-3.5 rounded-xl bg-graphite-850 border border-graphite-800">
-                  <strong class="text-white block mb-1">2. Banco acima de 80% (800 MB)</strong>
-                  Faça o backup no Módulo 10, limpe registros antigos se desejar ou ative o <strong>Firebase Blaze</strong> (pagando apenas centavos pelo excedente).
-                </div>
-                <div class="p-3.5 rounded-xl bg-graphite-850 border border-graphite-800">
-                  <strong class="text-white block mb-1">3. Venda do Sistema (SaaS)</strong>
-                  Ao cobrar mensalidade de outros lava jatos usando sua hospedagem, assine o <strong>Vercel Pro (US$ 20/mês)</strong> para estar 100% dentro dos termos comerciais.
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-        </section>
 
       </main>
     </div>
@@ -3082,7 +2755,7 @@
       writeBatch,
       query,
       where,
-      getDoc,
+      getDoc, getDocs, orderBy, limit,
       runTransaction, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -3148,13 +2821,13 @@
         try {
           analytics = getAnalytics(app);
         } catch (analyticsErr) {
-          console.warn("Firebase Analytics indisponível:", analyticsErr);
+          console.warn("Telemetria indisponível:", analyticsErr);
         }
         auth = getAuth(app);
         secondaryAuth = getAuth(secondaryApp);
         db = getFirestore(app);
       } catch (err) {
-        console.error("Erro ao inicializar Firebase:", err);
+        console.error("Erro ao iniciar a conexão:", err);
         useDemoMode = false;
       }
     }
@@ -3187,7 +2860,7 @@
         icon: 'wrench',
         tabs: [
           { id: 'tabela_precos', label: 'Visualizar Tabela de Preços' },
-          { id: 'gerenciar_servicos', label: 'Cadastrar / Editar / Excluir Serviços' }
+          { id: 'gerenciar_servicos', label: 'Cadastrar e Editar Serviços (exclusao com permissao separada)' }
         ]
       },
       {
@@ -3196,7 +2869,7 @@
         icon: 'package',
         tabs: [
           { id: 'inventario', label: 'Inventário & Movimentação (+/-)' },
-          { id: 'cadastrar_produto', label: 'Cadastrar / Excluir Produtos' }
+          { id: 'cadastrar_produto', label: 'Cadastrar Produtos (exclusao com permissao separada)' }
         ]
       },
       {
@@ -3206,7 +2879,7 @@
         tabs: [
           { id: 'fechamento_equipe', label: 'Fechamento & Quitar Saldos' },
           { id: 'lancar_vales', label: 'Lançar Comissões, Diárias e Vales' },
-          { id: 'cadastrar_equipe', label: 'Cadastrar / Remover Funcionários' }
+          { id: 'cadastrar_equipe', label: 'Cadastrar Funcionarios (exclusao com permissao separada)' }
         ]
       },
       {
@@ -3256,6 +2929,10 @@
         ]
       },
       {
+        id: 'auditoria', label: '13. Auditoria', icon: 'history', masterOnly: true,
+        tabs: [{ id: 'historico', label: 'Historico de alteracoes e exclusoes' }]
+      },
+      {
         id: 'suporte', label: '12. Central de Suporte', icon: 'headset',
         tabs: [{ id: 'chamados', label: 'Abrir e acompanhar chamados' }]
       },
@@ -3278,6 +2955,44 @@
       });
       return perms;
     }
+
+    // Permissoes explicitas de EXCLUSAO. Legados nao ganham poder de apagar.
+    const DELETION_SCHEMA = [
+      { id:'lavagens',label:'Excluir lavagens / historico',module:'pdv' },
+      { id:'servicos',label:'Excluir servicos e precos',module:'servicos' },
+      { id:'estoque',label:'Excluir produtos do estoque',module:'estoque' },
+      { id:'funcionarios',label:'Excluir funcionarios da equipe',module:'equipe' },
+      { id:'lancamentosEquipe',label:'Excluir vales e comissoes',module:'equipe' },
+      { id:'despesas',label:'Excluir despesas',module:'financeiro' },
+      { id:'agendamentos',label:'Excluir agendamentos e liberar vagas',module:'agendamentos' }
+    ];
+    function buildDeletePermissions(value=false){return Object.fromEntries(DELETION_SCHEMA.map(p=>[p.id,Boolean(value)]));}
+    function canDeleteCollection(collectionName){
+      if (isCurrentUserMasterAdmin()) return true;
+      const category=DELETION_SCHEMA.find(p=>p.id===collectionName);
+      const required={
+        lavagens:[['pdv','nova_lavagem'],['pdv','historico_lavagens']],
+        servicos:[['servicos','gerenciar_servicos']],
+        estoque:[['estoque','cadastrar_produto']],
+        funcionarios:[['equipe','cadastrar_equipe']],
+        lancamentosEquipe:[['equipe','lancar_vales'],['equipe','fechamento_equipe']],
+        despesas:[['financeiro','lancar_despesas']],
+        agendamentos:[['agendamentos','lista_agendamentos'],['agendamentos','novo_agendamento_admin']]
+      };
+      return Boolean(category && (required[collectionName]||[]).some(([m,t])=>hasTabPermission(m,t)) && state.currentUser?.deletePermissions?.[collectionName]===true);
+    }
+    function syncDeleteButtons(){
+      document.querySelectorAll('[data-delete-collection]').forEach(button=>{
+        button.classList.toggle('hidden', !canDeleteCollection(button.dataset.deleteCollection));
+      });
+    }
+    document.addEventListener('click', (event)=>{
+      const element=event.target.closest('[data-delete-collection]');
+      if(element && !canDeleteCollection(element.dataset.deleteCollection)){
+        event.preventDefault();event.stopImmediatePropagation();
+        showToast('Seu usuario nao possui permissao de exclusao para esta area.','warning');
+      }
+    },true);
 
     // =========================================================================
     // ESTADO GLOBAL DA APLICAÇÃO
@@ -3313,6 +3028,7 @@
         backup: 'exportar_backup',
         configuracoes: 'empresa',
         suporte: 'chamados',
+        auditoria: 'historico',
         infraestrutura: 'consumo_atual'
       },
       dashboardPeriod: 'today',
@@ -3324,12 +3040,14 @@
         nome: 'Administrador',
         perfil: 'Administrador da Empresa',
         ativo: true,
-        permissions: buildFullPermissions(true)
+        permissions: buildFullPermissions(true),
+        deletePermissions: buildDeletePermissions(true)
       },
       usuariosLoaded: false,
       tenantMeta: null,
       tenantRole: '',
       chamados: [],
+      auditEvents: [],
       lavagens: [],
       servicos: [],
       estoque: [],
@@ -3515,7 +3233,7 @@
       const status = document.getElementById('empresa-salvamento-status');
       if (status) {
         status.textContent = isDirty ? 'Alterações pendentes • Clique em Salvar configurações' :
-          (useDemoMode ? 'Salvo neste navegador (modo local)' : 'Dados compartilhados via Firebase');
+          (useDemoMode ? 'Salvo neste navegador (modo local)' : 'Dados sincronizados com seguranca');
         status.className = isDirty ? 'text-xs font-bold text-amber-400' : 'text-xs font-medium text-emerald-400';
       }
     }
@@ -3629,7 +3347,10 @@
         button.classList.add('opacity-60');
         try {
           if (!useDemoMode && db) {
-            await setDoc(doc(db, ...EMPRESA_FIRESTORE_REF()), payload);
+            const batch=writeBatch(db);
+            batch.set(doc(db,...EMPRESA_FIRESTORE_REF()),payload);
+            if(auditAllowed())batch.set(newAuditRef(),auditEntry('alterar','configEmpresa','geral',state.configEmpresa,payload));
+            await batch.commit();
           }
           state.configEmpresa = sanitizeEmpresaConfig(payload);
           try { localStorage.setItem(empresaStorageKey(), JSON.stringify(state.configEmpresa)); } catch (_) {}
@@ -3638,7 +3359,7 @@
           showToast('Dados da empresa e identidade visual atualizados com sucesso!', 'success');
         } catch (err) {
           console.error('Falha ao salvar empresa:', err);
-          showToast(`Não foi possível salvar no Firebase: ${err.message}`, 'error');
+          showToast(`Nao foi possivel salvar as configuracoes: ${err.message}`, 'error');
         } finally {
           button.disabled = false;
           button.classList.remove('opacity-60');
@@ -3660,7 +3381,7 @@
         }, err => {
           console.warn('Não foi possível consultar a identidade pública da empresa:', err);
           const status = document.getElementById('empresa-salvamento-status');
-          if (status) status.textContent = 'Sem sincronização. Confira as regras do Firestore.';
+          if (status) status.textContent = 'Não foi possível sincronizar os dados. Contate o suporte.';
         });
       }
       applyEmpresaBranding();
@@ -3729,6 +3450,10 @@
     }
 
     window.showToast = function(message, type = 'success') {
+      let cleanedMessage=String(message||'');
+      if(/Firebase(?:Error)?|Firestore|Cloudflare|Vercel|firebaseapp\.com|permission.denied/i.test(cleanedMessage)){
+        cleanedMessage='Nao foi possivel concluir a operacao. Verifique seu acesso ou contate o suporte.';
+      }
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
       const styles = {
@@ -3747,7 +3472,7 @@
       toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-xs sm:text-sm font-medium ${styles[type] || styles.info}`;
       toast.innerHTML = `
         <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
-        <span class="flex-1">${escapeHTML(message)}</span>
+        <span class="flex-1">${escapeHTML(cleanedMessage)}</span>
       `;
       container.appendChild(toast);
       if (window.lucide) lucide.createIcons();
@@ -3899,6 +3624,80 @@
       renderAll();
     }
 
+    // Auditoria operacional: captura antes/depois; o evento e escrito no mesmo lote
+    // das operacoes correntes. Para trilha inviolavel, e necessario backend confiavel.
+    function auditSnapshot(value,depth=0){
+      if(value===undefined || value===null)return null;
+      if(depth>5)return '[estrutura profunda]';
+      if(typeof value==='string')return value.length>1200?value.slice(0,1200)+' [...]':value;
+      if(typeof value==='number'||typeof value==='boolean')return value;
+      if(value?.toDate instanceof Function)return value.toDate().toISOString();
+      if(Array.isArray(value))return value.slice(0,40).map(v=>auditSnapshot(v,depth+1));
+      if(typeof value==='object'){
+        const out={};
+        Object.entries(value).slice(0,75).forEach(([key,val])=>{
+          if(/senha|password|token|secret|api.?key|logoData|credential|authorization/i.test(key))out[key]='[oculto por seguranca]';
+          else out[key]=auditSnapshot(val,depth+1);
+        });
+        return out;
+      }
+      return String(value);
+    }
+    function auditAllowed(){return !state.isPublicBookingMode && !useDemoMode && !!db && !!auth?.currentUser?.uid;}
+    function newAuditRef(){return doc(tenantCollection('auditoria'));}
+    function auditEntry(action,colName,id,before,after){
+      return {
+        uid:auth.currentUser.uid,
+        email:auth.currentUser.email||'',
+        nome:state.currentUser.nome||auth.currentUser.email||'Usuario',
+        acao:action,
+        colecao:colName,
+        registro:String(id),
+        antes:auditSnapshot(before),
+        depois:auditSnapshot(after),
+        criadoEm:serverTimestamp()
+      };
+    }
+    async function auditSimpleChange(action,colName,id,before,after){
+      if(!auditAllowed())return;
+      await setDoc(newAuditRef(),auditEntry(action,colName,id,before,after));
+    }
+    function auditDate(date){
+      try{return date?.toDate?.().toLocaleString('pt-BR') || String(date||'');}catch(_){return String(date||'');}
+    }
+    window.loadTenantAudit=async function(){
+      if(!isCurrentUserMasterAdmin())return;
+      const summary=document.getElementById('audit-summary');
+      if(summary)summary.textContent='Consultando ultimos registros...';
+      try{
+        if(!useDemoMode&&db){
+          const snap=await getDocs(query(tenantCollection('auditoria'),orderBy('criadoEm','desc'),limit(150)));
+          state.auditEvents=snap.docs.map(d=>({id:d.id,...d.data()}));
+        }else{state.auditEvents=[];}
+        renderTenantAudit();
+      }catch(error){console.error('Auditoria indisponivel',error);if(summary)summary.textContent='Nao foi possivel consultar o historico. Confira as permissoes do estabelecimento.';}
+    };
+    window.renderTenantAudit=function(){
+      if(!isCurrentUserMasterAdmin())return;
+      const term=String(document.getElementById('audit-search')?.value||'').toLocaleLowerCase();
+      const action=document.getElementById('audit-action-filter')?.value||'';
+      const matches=state.auditEvents.filter(row=>(!action||row.acao===action)&&(!term||[row.nome,row.email,row.colecao,row.registro].join(' ').toLocaleLowerCase().includes(term)));
+      document.getElementById('audit-summary').textContent=`${matches.length} registro(s) exibidos. Consulta limitada aos 150 eventos mais recentes, para economizar leituras.`;
+      const body=document.getElementById('audit-list-body');
+      body.innerHTML=matches.length?matches.map(row=>{
+        const idx=state.auditEvents.indexOf(row);
+        return `<tr class="hover:bg-graphite-850"><td class="py-3 px-2 text-slate-300">${escapeHTML(auditDate(row.criadoEm))}</td><td class="px-2 py-3"><span class="font-semibold text-white">${escapeHTML(row.nome||'-')}</span><p class="text-slate-400">${escapeHTML(row.email||'')}</p></td><td class="px-2 py-3 text-cyan-300 font-semibold">${escapeHTML(row.acao||'')}</td><td class="px-2 py-3"><strong class="text-white">${escapeHTML(row.colecao||'')}</strong><p class="font-mono text-slate-400">${escapeHTML(row.registro||'')}</p></td><td class="px-2 py-3"><button type="button" onclick="showAuditDetail(${idx})" class="rounded-lg bg-cyan-500/10 border border-cyan-500/30 px-3 py-1.5 text-cyan-300 font-bold">Antes / Depois</button></td></tr>`;
+      }).join(''):'<tr><td colspan="5" class="py-8 text-center text-slate-500">Nenhuma alteracao encontrada.</td></tr>';
+    };
+    window.showAuditDetail=function(index){
+      if(!isCurrentUserMasterAdmin())return;
+      const row=state.auditEvents[index];if(!row)return;
+      document.getElementById('audit-detail-title').textContent=`${row.acao} - ${row.colecao} / ${row.registro}`;
+      document.getElementById('audit-before').textContent=JSON.stringify(row.antes??null,null,2);
+      document.getElementById('audit-after').textContent=JSON.stringify(row.depois??null,null,2);
+      const box=document.getElementById('audit-detail-box');box.classList.remove('hidden');box.scrollIntoView({behavior:'smooth',block:'nearest'});
+    };
+
     // =========================================================================
     // Contadores de cotas: verificação final no Firestore Rules (servidor).
     // Mesmo que o navegador seja modificado, criar uma lavagem exige o incremento
@@ -3916,98 +3715,68 @@
         if(max>0&&current>=max)throw new Error('Limite mensal do plano atingido. Solicite ampliação ao suporte.');
         tx.set(newRef,{...payload,registroMes:month,createdAt:new Date().toISOString()});
         tx.set(counterRef,{count:current+1,lastId:newRef.id,month,updatedAt:serverTimestamp()});
+        if(auditAllowed())tx.set(newAuditRef(),auditEntry('criar','lavagens',newRef.id,null,{...payload,registroMes:month}));
       },{maxAttempts:5});
     }
     // CAMADA DE PERSISTÊNCIA UNIFICADA (FIRESTORE OU DEMO LOCAL)
     // =========================================================================
-    async function dbCreate(colName, payload, customDocId = null) {
-      try {
-        if (!useDemoMode && db) {
-          if (colName === 'lavagens' && !customDocId) {
-            await createQuotaBoundWash(payload);
-          } else if (colName === 'agendamentos') {
-            const mainRef = customDocId
-              ? tenantDoc('agendamentos', customDocId)
-              : doc(tenantCollection('agendamentos'));
-            const createdAt = new Date().toISOString();
-            const batch = writeBatch(db);
-            batch.set(mainRef, { ...payload, createdAt });
-            batch.set(tenantDoc('ocupacao', mainRef.id), {
-              data: payload.data, horario: payload.horario, status: payload.status, createdAt
-            });
-            await batch.commit();
-          } else if (customDocId) {
-            await setDoc(tenantDoc(colName, customDocId), {
-              ...payload,
-              createdAt: new Date().toISOString()
-            });
-          } else {
-            await addDoc(tenantCollection(colName), {
-              ...payload,
-              createdAt: new Date().toISOString()
-            });
-          }
-        } else {
-          const newItem = { id: customDocId || `${colName}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, ...payload };
-          state[colName].unshift(newItem);
-          saveDemoCollection(colName, state[colName]);
+    async function dbCreate(colName,payload,customDocId=null){
+      try{
+        if(!useDemoMode&&db){
+          if(colName==='lavagens'&&!customDocId){await createQuotaBoundWash(payload);return;}
+          const ref=customDocId?tenantDoc(colName,customDocId):doc(tenantCollection(colName));
+          const fields={...payload,createdAt:new Date().toISOString()};
+          const batch=writeBatch(db);
+          batch.set(ref,fields);
+          if(colName==='agendamentos')batch.set(tenantDoc('ocupacao',ref.id),{data:payload.data,horario:payload.horario,status:payload.status,createdAt:fields.createdAt});
+          if(auditAllowed())batch.set(newAuditRef(),auditEntry('criar',colName,ref.id,null,fields));
+          await batch.commit();
+        }else{
+          const item={id:customDocId||`${colName}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,...payload};
+          state[colName].unshift(item);saveDemoCollection(colName,state[colName]);
         }
-      } catch (error) {
-        console.error(`Erro ao criar em ${colName}:`, error);
-        showToast(`Erro ao salvar registro: ${error.message}`, 'error');
-        throw error;
-      }
+      }catch(error){console.error('Falha ao criar registro:',error);showToast('Nao foi possivel salvar o registro: '+error.message,'error');throw error;}
     }
-
-    async function dbUpdate(colName, id, payload) {
-      try {
-        if (!useDemoMode && db) {
-          if (colName === 'agendamentos') {
-            const existing = state.agendamentos.find(item => item.id === id) || {};
-            const data = { ...existing, ...payload };
-            const batch = writeBatch(db);
-            batch.update(tenantDoc('agendamentos', id), payload);
-            batch.set(tenantDoc('ocupacao', id), {
-              data: data.data, horario: data.horario, status: data.status || 'Agendado'
-            }, { merge: true });
-            await batch.commit();
-          } else {
-            await updateDoc(tenantDoc(colName, id), payload);
-          }
-        } else {
-          const idx = state[colName].findIndex(item => item.id === id);
-          if (idx !== -1) {
-            state[colName][idx] = { ...state[colName][idx], ...payload };
-            saveDemoCollection(colName, state[colName]);
-          }
+    async function dbUpdate(colName,id,payload){
+      try{
+        if(!useDemoMode&&db){
+          const ref=tenantDoc(colName,id);
+          await runTransaction(db,async tx=>{
+            const previous=await tx.get(ref);
+            if(!previous.exists())throw new Error('Registro nao encontrado. Atualize a tela.');
+            const old=previous.data();
+            tx.update(ref,payload);
+            if(colName==='agendamentos'){
+              const data={...old,...payload};
+              tx.set(tenantDoc('ocupacao',id),{data:data.data,horario:data.horario,status:data.status||'Agendado'},{merge:true});
+            }
+            if(auditAllowed())tx.set(newAuditRef(),auditEntry('alterar',colName,id,old,{...old,...payload}));
+          });
+        }else{
+          const idx=state[colName].findIndex(item=>item.id===id);
+          if(idx!==-1){state[colName][idx]={...state[colName][idx],...payload};saveDemoCollection(colName,state[colName]);}
         }
-      } catch (error) {
-        console.error(`Erro ao atualizar em ${colName}:`, error);
-        showToast(`Erro ao atualizar registro: ${error.message}`, 'error');
-        throw error;
-      }
+      }catch(error){console.error('Falha ao atualizar registro:',error);showToast('Nao foi possivel alterar o registro: '+error.message,'error');throw error;}
     }
-
-    async function dbDelete(colName, id) {
-      try {
-        if (!useDemoMode && db) {
-          if (colName === 'agendamentos') {
-            const batch = writeBatch(db);
-            batch.delete(tenantDoc('agendamentos', id));
-            batch.delete(tenantDoc('ocupacao', id));
-            await batch.commit();
-          } else {
-            await deleteDoc(tenantDoc(colName, id));
-          }
-        } else {
-          state[colName] = state[colName].filter(item => item.id !== id);
-          saveDemoCollection(colName, state[colName]);
-        }
-      } catch (error) {
-        console.error(`Erro ao excluir em ${colName}:`, error);
-        showToast(`Erro ao excluir registro: ${error.message}`, 'error');
-        throw error;
+    async function dbDelete(colName,id){
+      if(!canDeleteCollection(colName)){
+        showToast('Sem permissao para excluir registros desta area.','warning');
+        throw new Error('Exclusao nao autorizada para este usuario.');
       }
+      try{
+        if(!useDemoMode&&db){
+          const ref=tenantDoc(colName,id);
+          await runTransaction(db,async tx=>{
+            const previous=await tx.get(ref);
+            if(!previous.exists())throw new Error('Registro ja removido. Atualize a lista.');
+            tx.delete(ref);
+            if(colName==='agendamentos')tx.delete(tenantDoc('ocupacao',id));
+            if(auditAllowed())tx.set(newAuditRef(),auditEntry('excluir',colName,id,previous.data(),null));
+          });
+        }else{
+          state[colName]=state[colName].filter(item=>item.id!==id);saveDemoCollection(colName,state[colName]);
+        }
+      }catch(error){console.error('Falha ao excluir registro:',error);showToast('Nao foi possivel excluir: '+error.message,'error');throw error;}
     }
 
     function attachFirestoreListeners() {
@@ -4024,7 +3793,7 @@
           renderAll();
         }, (err) => {
           console.error(`Erro listener ${colName}:`, err);
-          showToast(`Erro de sincronização (${colName}): verifique as regras do Firestore.`, 'error');
+          showToast(`Não foi possível sincronizar ${colName}. Contate o suporte.`, 'error');
         });
         unsubscribers.push(unsub);
       });
@@ -4054,7 +3823,7 @@
       state.publicBookingConfigLoaded = false;
       state.publicBookingLoadError = '';
       if (!isFirebaseConfigured || !db) {
-        state.publicBookingLoadError='O agendamento requer conexão com o Firebase.';
+        state.publicBookingLoadError='O agendamento requer conexão com o serviço.';
         renderPublicBookingScreen();
         return;
       }
@@ -4080,7 +3849,7 @@
           renderPublicBookingScreen();
         }, (err) => {
           console.error(`Erro listener público (${colName}):`, err);
-          state.publicBookingLoadError = 'Não foi possível ler os serviços. Confira as regras do Firestore.';
+          state.publicBookingLoadError = 'Não foi possível consultar os serviços.';
           renderPublicBookingScreen();
           showToast(state.publicBookingLoadError, 'warning');
         });
@@ -4093,7 +3862,7 @@
         renderPublicBookingScreen();
       }, err => {
         console.error('Falha ao consultar horários públicos:', err);
-        state.publicBookingLoadError = 'Não foi possível consultar as vagas. Verifique as regras do Firestore.';
+        state.publicBookingLoadError = 'Não foi possível consultar as vagas.';
         renderPublicBookingScreen();
         showToast(state.publicBookingLoadError, 'error');
       });
@@ -4130,6 +3899,8 @@
       const modSchema = ACCESS_SCHEMA.find(m => m.id === moduleId);
       if (!planAllows(moduleId)) return false;
       if (moduleId === 'usuarios' && !isCurrentUserMasterAdmin()) return false;
+      // Restauracao em massa fica exclusiva do proprietario, mesmo se houver permissao antiga.
+      if (moduleId === 'backup' && tabId === 'restaurar_backup' && !isCurrentUserMasterAdmin()) return false;
       if (modSchema?.masterOnly && !isCurrentUserMasterAdmin()) return false;
       if (isCurrentUserMasterAdmin()) return true;
       const perms = state.currentUser?.permissions;
@@ -4171,6 +3942,7 @@
       state.currentUser.perfil = matched.perfil || (state.tenantRole === 'admin' ? 'Administrador' : 'Operador');
       state.currentUser.ativo = true;
       state.currentUser.permissions = matched.permissions || buildFullPermissions(false);
+      state.currentUser.deletePermissions = matched.deletePermissions || buildDeletePermissions(false);
       applyPermissionsToUI();
     }
 
@@ -4183,6 +3955,7 @@
       document.getElementById('user-avatar-initials').textContent = initials;
 
       // 1. Oculta/exibe botões de módulos na Sidebar
+      syncDeleteButtons();
       document.querySelectorAll('#sidebar-nav .nav-btn').forEach(btn => {
         const modId = btn.dataset.target;
         if (hasModulePermission(modId)) {
@@ -4248,6 +4021,7 @@
       backup: ['Backup & Restauração de Dados', 'Exporte cópias completas do banco, planilhas Excel e restaure backups'],
       configuracoes: ['Configurações da Empresa', 'Personalize identidade visual, dados cadastrais e canais de contato'],
       suporte: ['Central de Suporte', 'Envie solicitações e acompanhe respostas da equipe Lava Jet Car'],
+      auditoria: ['Auditoria de Operacoes', 'Antes e depois das mudancas registradas pela equipe'],
       infraestrutura: ['Infraestrutura, Limites & Planos (Master)', 'Monitoramento exclusivo de armazenamento Firebase, Vercel e planos']
     };
 
@@ -4258,6 +4032,7 @@
       }
 
       state.currentModule = target;
+      if(target === 'auditoria') loadTenantAudit();
 
       document.querySelectorAll('.module-view').forEach(sec => sec.classList.add('hidden'));
       const activeSec = document.getElementById(`view-${target}`);
@@ -4399,6 +4174,7 @@
       state.currentUser.email = userObj.email || '';
       state.currentUser.nome = userObj.nome || (userObj.email ? userObj.email.split('@')[0] : 'Administrador');
       state.currentUser.permissions = buildFullPermissions(false);
+      state.currentUser.deletePermissions = buildDeletePermissions(false);
 
       document.getElementById('home-screen').classList.add('hidden');
       document.getElementById('login-screen').classList.add('hidden');
@@ -4453,7 +4229,7 @@
             if (!(await validateTenantSession(user))) return;
             if (auth.currentUser?.uid !== user.uid) return;
             useDemoMode = false;
-            enterApp({ uid: user.uid, email: user.email }, 'Firebase • ' + tenantId);
+            enterApp({ uid: user.uid, email: user.email }, 'Conectado');
           } catch (err) {
             console.error('Empresa não autorizada:', err);
             showToast(err.message || 'Erro ao validar a empresa.', 'error');
@@ -4507,7 +4283,7 @@
     // =========================================================================
     // MÓDULO 8: CADASTRO DE LOGIN E PERMISSÕES (POR MÓDULO E POR ABA)
     // =========================================================================
-    function renderPermissionsMatrix(selectedPermissions = buildFullPermissions(false)) {
+    function renderPermissionsMatrix(selectedPermissions = buildFullPermissions(false), selectedDeletePermissions = buildDeletePermissions(false)) {
       const container = document.getElementById('permissions-matrix-container');
       container.innerHTML = ACCESS_SCHEMA.filter(m => !m.masterOnly).map(mod => {
         const allChecked = mod.tabs.every(t => selectedPermissions?.[mod.id]?.[t.id]);
@@ -4546,6 +4322,14 @@
           </div>
         `;
       }).join('');
+      container.insertAdjacentHTML('beforeend', `
+        <div class="col-span-full rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 mt-1">
+          <h4 class="text-sm font-extrabold text-white mb-2">Permissoes de EXCLUSAO (separadas das permissoes de editar)</h4>
+          <p class="text-xs text-slate-400 mb-3">Por padrao, todas as exclusoes ficam bloqueadas. Marque apenas o que este funcionario pode apagar.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${DELETION_SCHEMA.map(item=>`<label class="text-xs text-slate-300 flex items-center gap-2"><input type="checkbox" data-delete-permission="${item.id}" ${selectedDeletePermissions?.[item.id]===true?'checked':''} class="w-4 h-4 accent-rose-500"> ${item.label}</label>`).join('')}
+          </div>
+        </div>`);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -4595,7 +4379,7 @@
         perms.pdv.historico_lavagens = true;
       }
 
-      renderPermissionsMatrix(perms);
+      renderPermissionsMatrix(perms, buildDeletePermissions(preset === 'admin'));
     };
 
     function collectPermissionsFromMatrix() {
@@ -4609,6 +4393,11 @@
       return perms;
     }
 
+    function collectDeletePermissions(){
+      const out=buildDeletePermissions(false);
+      document.querySelectorAll('[data-delete-permission]').forEach(c=>{out[c.dataset.deletePermission]=c.checked;});
+      return out;
+    }
     document.getElementById('user-access-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = document.getElementById('user-edit-id').value;
@@ -4618,6 +4407,7 @@
       const perfil = document.getElementById('usr-perfil').value.trim() || 'Operador';
       const ativo = document.getElementById('usr-ativo').value === 'true';
       const permissions = collectPermissionsFromMatrix();
+      const deletePermissions = collectDeletePermissions();
 
       // Verifica se pelo menos 1 aba foi marcada
       const hasAnyPerm = Object.values(permissions).some(mod => Object.values(mod).some(Boolean));
@@ -4629,11 +4419,13 @@
       if (editId) {
         if (!useDemoMode && db) {
           const batch = writeBatch(db);
-          batch.update(tenantDoc('usuarios', editId), { nome, email, perfil, ativo, permissions });
+          const oldUser=state.usuarios.find(u=>u.id===editId)||{};
+          batch.update(tenantDoc('usuarios', editId), { nome, email, perfil, ativo, permissions, deletePermissions });
+          if(auditAllowed())batch.set(newAuditRef(),auditEntry('alterar','usuarios',editId,oldUser,{...oldUser,nome,email,perfil,ativo,permissions,deletePermissions}));
           batch.update(doc(db, 'saas_membros', editId), { ativo, nome, email });
           await batch.commit();
         } else {
-          await dbUpdate('usuarios', editId, { nome, email, perfil, ativo, permissions });
+          await dbUpdate('usuarios', editId, { nome, email, perfil, ativo, permissions, deletePermissions });
         }
         showToast(`Permissões de "${nome}" atualizadas com sucesso!`, 'success');
         resetUserForm();
@@ -4650,7 +4442,7 @@
       if (maxUsuarios > 0 && state.usuarios.filter(x => x.ativo !== false).length >= maxUsuarios) {
         showToast('O plano atingiu o limite de usuários. Consulte o suporte para ampliar.', 'warning'); return;
       }
-      // Cria login no Firebase Auth via instância secundária (para não deslogar o Admin)
+      // Cria login no serviço de login via instância secundária (para não deslogar o Admin)
       let createdUid = `usr-${Date.now()}`;
       if (!useDemoMode && secondaryAuth) {
         try {
@@ -4658,9 +4450,9 @@
           createdUid = cred.user.uid;
           await signOut(secondaryAuth);
         } catch (authErr) {
-          console.error("Erro ao criar login no Firebase Auth:", authErr);
+          console.error("Erro ao criar login no serviço de login:", authErr);
           if (authErr.code === 'auth/email-already-in-use') {
-            showToast('Este e-mail já existe no Firebase Auth. Para vinculá-lo, informe a UID real do usuário; nenhum perfil novo foi criado.', 'warning');
+            showToast('Este e-mail já existe no serviço de login. Para vinculá-lo, informe a UID real do usuário; nenhum perfil novo foi criado.', 'warning');
             return;
           } else {
             showToast(`Erro ao criar login: ${authErr.message}`, 'error');
@@ -4679,12 +4471,13 @@
           const current=counter.exists()?Number(counter.data().count||0):1;
           if(maxUsuarios>0&&current>=maxUsuarios)throw new Error('Limite de usuários atingido.');
           tx.set(doc(db,'saas_membros',createdUid),{tenantId,role:'staff',ativo,nome,email,criadoEm:new Date().toISOString()});
-          tx.set(tenantDoc('usuarios',createdUid),{uid:createdUid,nome,email,perfil,ativo,permissions,createdAt:new Date().toISOString()});
+          tx.set(tenantDoc('usuarios',createdUid),{uid:createdUid,nome,email,perfil,ativo,permissions,deletePermissions,createdAt:new Date().toISOString()});
           tx.set(counterRef,{count:current+1,lastId:createdUid,updatedAt:serverTimestamp()});
+          if(auditAllowed())tx.set(newAuditRef(),auditEntry('criar','usuarios',createdUid,null,{nome,email,perfil,ativo,permissions,deletePermissions}));
         },{maxAttempts:5}); }
-        catch(err){ console.error('Falha no vínculo Firestore; conta do Auth pode ter sido criada sem perfil.',err);showToast('Não foi possível vincular o usuário: '+err.message+'; procure o suporte para eliminar o login não vinculado do Firebase Authentication.','error');return; }
+        catch(err){ console.error('Falha ao vincular perfil; conta do Auth pode ter sido criada sem perfil.',err);showToast('Não foi possível vincular o usuário: '+err.message+'; procure o suporte para eliminar o login não vinculado de autenticacao.','error');return; }
       } else {
-        await dbCreate('usuarios', { uid: createdUid, nome, email, perfil, ativo, permissions }, null);
+        await dbCreate('usuarios', { uid: createdUid, nome, email, perfil, ativo, permissions, deletePermissions }, null);
       }
 
       showToast(`Login e permissões criados para "${nome}"!`, 'success');
@@ -4721,7 +4514,7 @@
       document.getElementById('user-form-title').innerHTML = `<i data-lucide="shield" class="w-5 h-5 text-cyan-400"></i><span>Editando Permissões — ${usr.nome}</span>`;
       document.getElementById('user-cancel-edit-btn').classList.remove('hidden');
 
-      renderPermissionsMatrix(usr.permissions || buildFullPermissions(false));
+      renderPermissionsMatrix(usr.permissions || buildFullPermissions(false), usr.deletePermissions || buildDeletePermissions(false));
       document.getElementById('view-usuarios').scrollIntoView({ behavior: 'smooth' });
     };
 
@@ -4740,6 +4533,7 @@
       if (!useDemoMode && db) {
         const batch = writeBatch(db);
         batch.update(tenantDoc('usuarios', id), { ativo: nextState });
+        if(auditAllowed())batch.set(newAuditRef(),auditEntry('alterar','usuarios',id,usr,{...usr,ativo:nextState}));
         batch.update(doc(db, 'saas_membros', id), { ativo: nextState });
         await batch.commit();
       } else {
@@ -4764,12 +4558,13 @@
       if (!useDemoMode && db) {
         const batch = writeBatch(db);
         batch.update(tenantDoc('usuarios', id), { ativo: false });
+        if(auditAllowed())batch.set(newAuditRef(),auditEntry('revogar','usuarios',id,usr,{...usr,ativo:false}));
         batch.update(doc(db, 'saas_membros', id), { ativo: false });
         await batch.commit();
       } else {
         await dbUpdate('usuarios', id, { ativo: false });
       }
-      showToast('Perfil de usuário removido.', 'success');
+      showToast('Acesso bloqueado. A conta de login continua existente ate ser removida pelo administrador da plataforma.', 'success');
     };
 
     function renderUsersTable() {
@@ -4812,6 +4607,7 @@
             <td class="py-3.5 px-3">
               <div class="flex flex-wrap gap-1 max-w-md">
                 ${isMaster ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Acesso Total (Todos os Módulos e Abas)</span>' : (badges.length > 0 ? badges.join('') : '<span class="text-xs text-slate-500">Nenhuma permissão</span>')}
+                ${!isMaster?`<p class="mt-2 text-[11px] ${Object.values(u.deletePermissions||{}).some(Boolean)?'text-rose-300':'text-slate-500'}">${Object.values(u.deletePermissions||{}).filter(Boolean).length} permissao(oes) para exclusao</p>`:''}
               </div>
             </td>
             <td class="py-3.5 px-3">
@@ -4827,8 +4623,8 @@
                     <button onclick="editUserAccess('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 text-xs font-semibold transition cursor-pointer">
                       Permissões
                     </button>
-                    <button onclick="deleteUserAccess('${u.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer" title="Excluir">
-                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <button onclick="deleteUserAccess('${u.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer" title="Revogar acesso">
+                      <i data-lucide="shield-off" class="w-4 h-4"></i>
                     </button>
                   </div>`
               }
@@ -5110,7 +4906,7 @@
               <button onclick="editWash('${lav.id}')" title="Editar" class="p-1.5 rounded-lg bg-graphite-800 hover:bg-graphite-700 text-slate-300 transition cursor-pointer">
                 <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
-              <button onclick="deleteWash('${lav.id}')" title="Excluir" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer">
+              <button data-delete-collection="lavagens" onclick="deleteWash('${lav.id}')" title="Excluir" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
@@ -5204,7 +5000,7 @@
                 <button onclick="editService('${srv.id}')" class="p-1.5 rounded-lg bg-graphite-800 hover:bg-graphite-700 text-slate-300 transition cursor-pointer" title="Editar">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
-                <button onclick="deleteService('${srv.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer" title="Excluir">
+                <button data-delete-collection="servicos" onclick="deleteService('${srv.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer" title="Excluir">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -5283,7 +5079,7 @@
             <td class="py-3.5 px-3 text-slate-400 text-xs">${item.minimo} ${item.unidade}</td>
             <td class="py-3.5 px-3 text-right">
               ${canDelete ? `
-                <button onclick="deleteStockItem('${item.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer" title="Excluir Produto">
+                <button data-delete-collection="estoque" onclick="deleteStockItem('${item.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer" title="Excluir Produto">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               ` : '<span class="text-xs text-slate-600">-</span>'}
@@ -5428,7 +5224,7 @@
               <td class="py-3.5 px-3 text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-1.5">
                   ${saldo > 0 ? `<button onclick="settleEmployeeBalance('${emp.id}', ${saldo})" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer">Quitar Saldo</button>` : ''}
-                  ${canRemoveEmp ? `<button onclick="deleteEmployee('${emp.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer" title="Remover"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                  ${canRemoveEmp ? `<button data-delete-collection="funcionarios" onclick="deleteEmployee('${emp.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer" title="Remover"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
                 </div>
               </td>
             </tr>
@@ -5458,7 +5254,7 @@
               <div class="flex items-center gap-3">
                 <span class="text-slate-500">${formatDateBR(e.data)}</span>
                 <span class="font-bold ${isVale ? 'text-rose-400' : 'text-emerald-400'}">${isVale ? '-' : '+'} ${formatBRL(e.valor)}</span>
-                <button onclick="deleteTeamEntry('${e.id}')" class="text-slate-500 hover:text-rose-400 cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                <button data-delete-collection="lancamentosEquipe" onclick="deleteTeamEntry('${e.id}')" class="text-slate-500 hover:text-rose-400 cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
           `;
@@ -5571,7 +5367,7 @@
             </td>
             <td class="py-3 px-3 text-right">
               ${row.source === 'expense'
-                ? `<button onclick="deleteExpense('${row.id}')" class="p-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer" title="Excluir despesa"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
+                ? `<button data-delete-collection="despesas" onclick="deleteExpense('${row.id}')" class="p-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer" title="Excluir despesa"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
                 : `<span class="text-[11px] text-slate-600">PDV</span>`
               }
             </td>
@@ -6578,7 +6374,7 @@
       if (!ready || state.publicBookingLoadError) {
         loadingCard.classList.remove('hidden');
         document.getElementById('pub-loading-text').textContent =
-          state.publicBookingLoadError || 'Consultando serviços, horários e vagas no Firebase...';
+          state.publicBookingLoadError || 'Consultando serviços, horários e vagas no sistema...';
         document.getElementById('pub-paused-card').classList.add('hidden');
         document.getElementById('public-booking-form').classList.add('hidden');
         document.getElementById('pub-booking-success').classList.add('hidden');
@@ -6630,7 +6426,7 @@
     document.getElementById('public-booking-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!useDemoMode && (!state.publicAvailabilityLoaded || !state.publicServicesLoaded || !state.publicBookingConfigLoaded)) {
-        showToast('Aguarde a confirmação dos horários pelo Firebase antes de reservar.', 'warning');
+        showToast('Aguarde a confirmação dos horários pela plataforma antes de reservar.', 'warning');
         return;
       }
       const srvId = document.getElementById('pub-selected-service-id').value;
@@ -6969,14 +6765,18 @@
         horarios: [...state.draftConfigHorarios].sort()
       };
 
-      state.configAgendamento = newCfg;
+      const previousBookingConfig={...state.configAgendamento};
 
       if (!useDemoMode && db) {
-        await setDoc(tenantDoc('configAgendamento', 'geral'), newCfg);
+        const batch=writeBatch(db);
+        batch.set(tenantDoc('configAgendamento','geral'),newCfg);
+        if(auditAllowed())batch.set(newAuditRef(),auditEntry('alterar','configAgendamento','geral',previousBookingConfig,newCfg));
+        await batch.commit();
       } else {
         localStorage.setItem(tenantStorageKey('configAgendamento'), JSON.stringify(newCfg));
       }
 
+      state.configAgendamento = newCfg;
       showToast('Configurações de agendamento online salvas com sucesso!', 'success');
       renderAll();
     });
@@ -7068,7 +6868,7 @@
               <button onclick="openBookingWhatsapp('${bk.id}')" title="Confirmar no WhatsApp" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 transition cursor-pointer">
                 <i data-lucide="message-circle" class="w-4 h-4"></i>
               </button>
-              <button onclick="deleteBooking('${bk.id}')" title="Excluir / Liberar vaga" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer">
+              <button data-delete-collection="agendamentos" onclick="deleteBooking('${bk.id}')" title="Excluir / Liberar vaga" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
@@ -7131,6 +6931,7 @@
       renderBookingsTable();
       renderBackupSection();
       renderTenantTickets();
+      syncDeleteButtons();
       if (state.isPublicBookingMode) {
         renderPublicBookingScreen();
       }
@@ -7162,7 +6963,7 @@
       return {
         meta: {
           appName: `${getEmpresaNome()} — Gestão Automotiva`,
-          projectId: firebaseConfig.projectId || 'local',
+          ambiente: 'Lava Jet Car SaaS',
           version: '2.0',
           exportedAt: new Date().toISOString(),
           exportedAtBR: new Date().toLocaleString('pt-BR'),
@@ -7205,7 +7006,7 @@
       if (kpiSizeEl) kpiSizeEl.textContent = formatBytesHuman(byteSize);
 
       const kpiSourceEl = document.getElementById('bkp-kpi-source');
-      if (kpiSourceEl) kpiSourceEl.textContent = useDemoMode ? 'Armazenamento Local' : 'Firebase Cloud';
+      if (kpiSourceEl) kpiSourceEl.textContent = useDemoMode ? 'Armazenamento Local' : 'Dados sincronizados';
 
       try {
         const lastMeta = JSON.parse(localStorage.getItem(tenantStorageKey('last_backup_meta')) || 'null');
@@ -7809,6 +7610,25 @@
         showToast('Chamado enviado para a equipe de suporte.', 'success');
       } catch(err) { console.error(err); showToast('Erro ao enviar chamado: ' + err.message, 'error'); }
     });
+
+    // App instalavel, escopo proprio por estabelecimento. NENHUM dado privado e armazenado em cache.
+    let deferredInstallPrompt=null;
+    window.addEventListener('beforeinstallprompt',(event)=>{event.preventDefault();deferredInstallPrompt=event;});
+    window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;showToast('Aplicativo instalado. Abra o atalho na tela inicial.','success');});
+    window.installTenantApp=async function(){
+      if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone){showToast('O aplicativo ja esta instalado neste dispositivo.','info');return;}
+      if(deferredInstallPrompt){
+        const prompt=deferredInstallPrompt;deferredInstallPrompt=null;await prompt.prompt();
+        return;
+      }
+      const ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
+      const msg=ios?'No iPhone/iPad, toque em Compartilhar no navegador e escolha Adicionar a Tela de Inicio.':'No navegador, abra o menu (tres pontos) e escolha Instalar aplicativo ou Adicionar a tela inicial.';
+      showToast(msg,'info');
+      alert('Instalar Lava Jet Car\n\n'+msg);
+    };
+    if(TENANT_SLUG_RE.test(tenantId) && 'serviceWorker' in navigator){
+      window.addEventListener('load',()=>navigator.serviceWorker.register(`/c/${encodeURIComponent(tenantId)}/sw.js`,{scope:`/c/${encodeURIComponent(tenantId)}/`}).catch(err=>console.warn('Instalacao opcional indisponivel:',err)));
+    }
 
     // =========================================================================
     // INICIALIZAÇÃO

@@ -100,14 +100,37 @@ export default {
       return redirectTo(url.origin, '/master');
     }
 
+    // Instalacao PWA: manifest e service worker exclusivos para cada cliente.
+    // Recursos do login nunca sao guardados no cache do aparelho.
+    const pwaRoute=path.match(/^\/c\/([a-z0-9][a-z0-9-]{2,49})\/(manifest\.webmanifest|sw\.js)$/);
+    if(pwaRoute){
+      const slug=pwaRoute[1];
+      if(pwaRoute[2]==='manifest.webmanifest'){
+        const manifest={
+          id:`/c/${slug}/`,name:`Lava Jet Car - ${slug}`,short_name:'Lava Jet Car',
+          description:'Gestao do estabelecimento - acesso autorizado',
+          start_url:`/c/${slug}/`,scope:`/c/${slug}/`,
+          display:'standalone',background_color:'#070a11',theme_color:'#06b6d4',
+          icons:[
+            {src:'/static/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any maskable'},
+            {src:'/static/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}
+          ]
+        };
+        return new Response(JSON.stringify(manifest),{headers:{...baseHeaders(),'Content-Type':'application/manifest+json; charset=utf-8','Cache-Control':'public, max-age=300'}});
+      }
+      const sw=`self.addEventListener('install',event=>{self.skipWaiting()});self.addEventListener('activate',event=>{event.waitUntil(self.clients.claim())});self.addEventListener('fetch',event=>{if(event.request.method==='GET')event.respondWith(fetch(event.request))});`;
+      return new Response(sw,{headers:{...baseHeaders(),'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-store','Service-Worker-Allowed':`/c/${slug}/`}});
+    }
+
     const client = path.match(CLIENT_ROUTE);
     if (client) {
       const slug = client[1];
       const booking = Boolean(client[2]) || url.searchParams.get('agendar') === '1';
       const canonical = `/c/${slug}${booking ? '/agendar' : ''}`;
-      if (path !== canonical || url.searchParams.has('tenant') || url.searchParams.has('agendar')) {
+      if ((path !== canonical && (booking || path !== canonical+'/')) || url.searchParams.has('tenant') || url.searchParams.has('agendar')) {
         return redirectTo(url.origin, canonical);
       }
+      if(!booking && path===canonical)return redirectTo(url.origin,canonical+'/');
       if(booking){try{if(!(await isBookingPlanActive(slug)))return planDisabledPage()}catch(e){console.error('Falha ao conferir plano',e);return planDisabledPage()}}
       return serveHtml(request, env, '/index.html');
     }
