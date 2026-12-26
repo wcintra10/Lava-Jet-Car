@@ -2060,7 +2060,7 @@
                 <h3 class="text-white font-extrabold text-lg flex items-center gap-2"><i data-lucide="history" class="w-5 h-5 text-cyan-400"></i> O que aconteceu na empresa?</h3>
                 <p class="text-sm text-slate-300 mt-2">Veja o que foi cadastrado, alterado, excluído ou teve acesso revogado, <strong class="text-white">por qualquer usuário da sua equipe</strong>.</p>
               </div>
-              <button type="button" onclick="loadTenantAudit()" class="rounded-xl bg-cyan-500 text-slate-950 px-4 py-2.5 text-sm font-bold shrink-0">Atualizar histórico</button>
+              <div class="flex flex-wrap items-center gap-2"><span id="audit-live-status" class="inline-flex items-center gap-2 text-xs text-emerald-300 bg-emerald-950/40 border border-emerald-700/40 px-3 py-2 rounded-lg">● Atividades da equipe em tempo real</span><button type="button" onclick="loadTenantAudit()" class="rounded-xl bg-cyan-500 text-slate-950 px-4 py-2.5 text-sm font-bold shrink-0">Atualizar histórico</button></div>
             </div>
             <div class="rounded-xl bg-cyan-500/10 border border-cyan-500/20 p-3 text-sm text-cyan-100">
               <strong>Como ler:</strong> cada registro mostra quem fez a ação e o que mudou. Clique em <strong>Ver detalhes</strong> para comparar os campos, sem precisar entender códigos ou JSON.
@@ -2079,12 +2079,12 @@
                 <select id="audit-module-filter" onchange="renderTenantAudit()" class="empresa-field w-full mt-1"><option value="">Todas as áreas</option></select>
               </label>
             </div>
-            <p id="audit-summary" class="text-xs text-slate-400" aria-live="polite">Consultando os registros da empresa...</p>
+            <div class="flex flex-wrap items-center justify-between gap-2"><p id="audit-summary" class="text-xs text-slate-400" aria-live="polite">Consultando as atividades de todos os usuários da empresa...</p><button type="button" onclick="auditResetFilters()" class="text-xs font-semibold text-cyan-300 hover:underline">Mostrar todos os usuários e ações</button></div><p class="text-xs text-slate-400">Se Moisés não aparecer no filtro de responsáveis, pode ser que as ações tenham sido realizadas antes desta atualização ou com uma versão antiga instalada no aparelho dele.</p>
             <div id="audit-list-body" class="space-y-3" aria-live="polite">
               <p class="text-sm text-slate-400 text-center py-8">Abra o histórico para consultar as atividades.</p>
             </div>
             <div class="text-center"><button id="audit-older-btn" type="button" onclick="loadMoreTenantAudit()" class="hidden rounded-xl border border-graphite-700 bg-graphite-850 px-5 py-2.5 text-sm font-semibold text-cyan-300 hover:bg-graphite-800">Carregar registros mais antigos</button></div>
-            <p class="text-xs text-amber-200/90 border-t border-graphite-800 pt-3">Este histórico registra as ações realizadas pelas telas do sistema a partir da implantação da auditoria. Importações antigas, agendamentos feitos por visitantes e mudanças diretas no banco podem não aparecer. Para auditoria inviolável é necessária uma rotina em servidor confiável.</p>
+            <p class="text-xs text-amber-200/90 border-t border-graphite-800 pt-3">Versão de auditoria: equipe em tempo real (26/12/2026). Este histórico registra as ações realizadas pelas telas do sistema a partir da implantação da auditoria. Importações antigas, agendamentos feitos por visitantes e mudanças diretas no banco podem não aparecer. Para auditoria inviolável é necessária uma rotina em servidor confiável.</p>
           </div>
           <div id="audit-detail-box" class="hidden rounded-2xl border border-cyan-500/30 bg-graphite-900 p-5 sm:p-6 space-y-4" tabindex="-1">
             <div class="flex justify-between gap-3 items-start">
@@ -3372,7 +3372,7 @@
           if (!useDemoMode && db) {
             const batch=writeBatch(db);
             batch.set(doc(db,...EMPRESA_FIRESTORE_REF()),payload);
-            if(auditAllowed())batch.set(newAuditRef(),auditEntry('alterar','configEmpresa','geral',state.configEmpresa,payload));
+            batch.set(requiredAuditRef(),auditEntry('alterar','configEmpresa','geral',state.configEmpresa,payload));
             await batch.commit();
           }
           state.configEmpresa = sanitizeEmpresaConfig(payload);
@@ -3675,6 +3675,10 @@
     }
     function auditAllowed(){return !state.isPublicBookingMode && !useDemoMode && !!db && !!tenantId && !!auth?.currentUser?.uid;}
     function newAuditRef(){return doc(tenantCollection('auditoria'));}
+    function requiredAuditRef(){
+      if(!auditAllowed()) throw new Error('O registro de auditoria da equipe esta indisponivel. Atualize a pagina e tente novamente.');
+      return newAuditRef();
+    }
     function auditEntry(action,colName,id,before,after){
       const currentUid=auth.currentUser.uid;
       const actor=state.usuarios.find(u=>u.uid===currentUid||u.id===currentUid);
@@ -3846,38 +3850,94 @@
         .map(name=>`<option value="${escapeHTML(name)}">${escapeHTML(auditCollectionLabel(name))}</option>`).join('');
       if(modules.includes(selectedModule))moduleSelect.value=selectedModule;
     }
+    // Assinatura em tempo real da coleção de auditoria DA EMPRESA, nunca por UID do autor.
+    // Apenas o proprietário pode ler; os funcionários criam os eventos nas mutações.
     let auditPageCursor=null,auditHasMore=false,auditBusy=false;
-    async function fetchAuditPage(reset){
-      if(!isCurrentUserMasterAdmin()||auditBusy)return;
-      auditBusy=true;
-      const summary=document.getElementById('audit-summary');
-      const olderBtn=document.getElementById('audit-older-btn');
-      if(summary)summary.textContent=reset?'Carregando atividades da equipe...':'Carregando registros anteriores...';
-      if(olderBtn)olderBtn.disabled=true;
-      try{
-        if(useDemoMode||!db){if(reset)state.auditEvents=[];auditHasMore=false;renderTenantAudit();return;}
-        const constraints=[orderBy('criadoEm','desc')];
-        if(!reset && auditPageCursor)constraints.push(startAfter(auditPageCursor));
-        constraints.push(limit(AUDIT_PAGE_SIZE));
-        const docs=await getDocs(query(tenantCollection('auditoria'),...constraints));
-        if(reset)state.auditEvents=[];
-        const existing=new Set(state.auditEvents.map(x=>x.id));
-        docs.docs.forEach(d=>{if(!existing.has(d.id)){state.auditEvents.push({id:d.id,...d.data()});existing.add(d.id);}});
-        if(docs.docs.length)auditPageCursor=docs.docs[docs.docs.length-1];
-        else if(reset)auditPageCursor=null;
-        auditHasMore=docs.docs.length===AUDIT_PAGE_SIZE;
-        auditUpdateFilters();
-        renderTenantAudit();
-      }catch(error){
-        console.error('Falha ao consultar auditoria',error);
-        if(summary)summary.textContent='Não foi possível consultar o histórico. Confirme que você está no login do proprietário e que as regras de auditoria estão publicadas.';
-      }finally{
-        auditBusy=false;
-        if(olderBtn){olderBtn.disabled=false;olderBtn.classList.toggle('hidden',!auditHasMore);}
-      }
+    let auditLoadedOlder=false,auditLiveUnsubscribe=null,auditSubscriptionGeneration=0;
+    function auditTimestamp(row){
+      const v=row.criadoEm;
+      if(v?.toMillis instanceof Function)return v.toMillis();
+      if(v?.toDate instanceof Function)return v.toDate().getTime();
+      if(v instanceof Date)return v.getTime();
+      if(typeof v==='string')return new Date(v).getTime()||0;
+      return Number(v?.seconds||0)*1000;
     }
-    window.loadTenantAudit=()=>fetchAuditPage(true);
-    window.loadMoreTenantAudit=()=>fetchAuditPage(false);
+    function auditMerge(rows){
+      const existing=new Map(state.auditEvents.map(x=>[x.id,x]));
+      rows.forEach(row=>existing.set(row.id,row));
+      state.auditEvents=[...existing.values()].sort((a,b)=>auditTimestamp(b)-auditTimestamp(a)||String(b.id).localeCompare(String(a.id)));
+      auditUpdateFilters();
+      renderTenantAudit();
+    }
+    function auditStopListening(){
+      auditSubscriptionGeneration++;
+      if(auditLiveUnsubscribe){auditLiveUnsubscribe();auditLiveUnsubscribe=null;}
+      const status=document.getElementById('audit-live-status');
+      if(status)status.textContent='● Atualização pausada';
+    }
+    function auditSyncOlderButton(){
+      const older=document.getElementById('audit-older-btn');
+      if(older){older.disabled=auditBusy;older.classList.toggle('hidden',!auditHasMore);}
+    }
+    window.auditResetFilters=function(){
+      ['audit-search','audit-user-filter','audit-action-filter','audit-module-filter'].forEach(id=>{
+        const el=document.getElementById(id);if(el)el.value='';
+      });
+      renderTenantAudit();
+    };
+    window.loadTenantAudit=function(){
+      if(!isCurrentUserMasterAdmin())return;
+      auditStopListening();
+      const generation=auditSubscriptionGeneration;
+      auditPageCursor=null;auditHasMore=false;auditBusy=false;auditLoadedOlder=false;
+      state.auditEvents=[];
+      const summary=document.getElementById('audit-summary');
+      const status=document.getElementById('audit-live-status');
+      if(summary)summary.textContent='Buscando atividades de todos os funcionários desta empresa...';
+      if(status)status.textContent='● Conectando o histórico da equipe...';
+      auditSyncOlderButton();
+      if(useDemoMode||!db){auditUpdateFilters();renderTenantAudit();return;}
+      const thisTenant=tenantId;
+      const q=query(tenantCollection('auditoria'),orderBy('criadoEm','desc'),limit(AUDIT_PAGE_SIZE));
+      auditLiveUnsubscribe=onSnapshot(q,snapshot=>{
+        if(generation!==auditSubscriptionGeneration||thisTenant!==tenantId||!isCurrentUserMasterAdmin())return;
+        if(!auditLoadedOlder){
+          auditPageCursor=snapshot.docs.length?snapshot.docs[snapshot.docs.length-1]:null;
+          auditHasMore=snapshot.docs.length===AUDIT_PAGE_SIZE;
+        }
+        auditMerge(snapshot.docs.map(d=>({id:d.id,...d.data()})));
+        auditSyncOlderButton();
+        if(status)status.textContent=snapshot.metadata?.fromCache
+          ?'● Mostrando dados locais; sincronizando com o servidor...'
+          :'● Histórico ao vivo — todas as contas desta empresa';
+      },error=>{
+        if(generation!==auditSubscriptionGeneration)return;
+        console.error('Falha no monitoramento da auditoria:',error);
+        auditLiveUnsubscribe=null;
+        if(status)status.textContent='● Falha na sincronização da auditoria';
+        if(summary)summary.textContent='Não foi possível consultar as atividades da empresa. Verifique a permissão do proprietário e as regras publicadas.';
+      });
+    };
+    window.loadMoreTenantAudit=async function(){
+      if(!isCurrentUserMasterAdmin()||auditBusy||!auditHasMore||!auditPageCursor)return;
+      auditBusy=true;auditSyncOlderButton();
+      const cursor=auditPageCursor;
+      const generation=auditSubscriptionGeneration;
+      const summary=document.getElementById('audit-summary');
+      if(summary)summary.textContent='Carregando atividades mais antigas desta empresa...';
+      try{
+        const q=query(tenantCollection('auditoria'),orderBy('criadoEm','desc'),startAfter(cursor),limit(AUDIT_PAGE_SIZE));
+        const snapshot=await getDocs(q);
+        if(generation!==auditSubscriptionGeneration)return;
+        auditLoadedOlder=true;
+        if(snapshot.docs.length)auditPageCursor=snapshot.docs[snapshot.docs.length-1];
+        auditHasMore=snapshot.docs.length===AUDIT_PAGE_SIZE;
+        auditMerge(snapshot.docs.map(d=>({id:d.id,...d.data()})));
+      }catch(error){
+        console.error('Falha ao carregar atividades antigas:',error);
+        if(summary)summary.textContent='Falha ao carregar registros antigos. Tente novamente.';
+      }finally{auditBusy=false;auditSyncOlderButton();}
+    };
     window.renderTenantAudit=function(){
       if(!isCurrentUserMasterAdmin())return;
       const term=auditNormalized(document.getElementById('audit-search')?.value||'');
@@ -3895,11 +3955,11 @@
         return auditNormalized(text).includes(term);
       });
       const summary=document.getElementById('audit-summary');
-      if(summary)summary.textContent=`${matches.length} atividade(s) encontrada(s) nos ${state.auditEvents.length} registros carregados. ${auditHasMore?'Existem registros anteriores; use o botão abaixo para procurar mais.':'Todas as atividades disponíveis nesta consulta foram carregadas.'}`;
+      if(summary)summary.textContent=`${matches.length} atividade(s) encontrada(s) nos ${state.auditEvents.length} registros carregados desta empresa, independentemente do responsável. ${auditHasMore?'Existem registros anteriores: clique em Carregar registros mais antigos.':'Nenhum registro mais antigo nesta consulta.'}`;
       const body=document.getElementById('audit-list-body');
       if(!body)return;
       if(!matches.length){
-        body.innerHTML=`<div class="py-10 text-center rounded-xl border border-dashed border-graphite-700 text-slate-400 text-sm">${state.auditEvents.length?'Não foram encontradas atividades com estes filtros.':'Ainda não há atividades registradas. As operações feitas antes da auditoria não são recuperadas automaticamente.'}</div>`;
+        body.innerHTML=`<div class="py-10 text-center rounded-xl border border-dashed border-graphite-700 text-slate-400 text-sm">${state.auditEvents.length?'Não foram encontradas atividades com estes filtros.':'Nenhuma atividade foi registrada nesta empresa com esta versão. Cadastros, mudanças e exclusões de funcionários antigos não podem ser reconstruídos caso nunca tenham gerado um registro.'}</div>`;
         return;
       }
       body.innerHTML=matches.map(row=>{
@@ -3947,7 +4007,7 @@
         if(max>0&&current>=max)throw new Error('Limite mensal do plano atingido. Solicite ampliação ao suporte.');
         tx.set(newRef,{...payload,registroMes:month,createdAt:new Date().toISOString()});
         tx.set(counterRef,{count:current+1,lastId:newRef.id,month,updatedAt:serverTimestamp()});
-        if(auditAllowed())tx.set(newAuditRef(),auditEntry('criar','lavagens',newRef.id,null,{...payload,registroMes:month}));
+        tx.set(requiredAuditRef(),auditEntry('criar','lavagens',newRef.id,null,{...payload,registroMes:month}));
       },{maxAttempts:5});
     }
     // CAMADA DE PERSISTÊNCIA UNIFICADA (FIRESTORE OU DEMO LOCAL)
@@ -3961,7 +4021,7 @@
           const batch=writeBatch(db);
           batch.set(ref,fields);
           if(colName==='agendamentos')batch.set(tenantDoc('ocupacao',ref.id),{data:payload.data,horario:payload.horario,status:payload.status,createdAt:fields.createdAt});
-          if(auditAllowed())batch.set(newAuditRef(),auditEntry('criar',colName,ref.id,null,fields));
+          batch.set(requiredAuditRef(),auditEntry('criar',colName,ref.id,null,fields));
           await batch.commit();
         }else{
           const item={id:customDocId||`${colName}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,...payload};
@@ -3982,7 +4042,7 @@
               const data={...old,...payload};
               tx.set(tenantDoc('ocupacao',id),{data:data.data,horario:data.horario,status:data.status||'Agendado'},{merge:true});
             }
-            if(auditAllowed())tx.set(newAuditRef(),auditEntry('alterar',colName,id,old,{...old,...payload}));
+            tx.set(requiredAuditRef(),auditEntry('alterar',colName,id,old,{...old,...payload}));
           });
         }else{
           const idx=state[colName].findIndex(item=>item.id===id);
@@ -4003,7 +4063,7 @@
             if(!previous.exists())throw new Error('Registro ja removido. Atualize a lista.');
             tx.delete(ref);
             if(colName==='agendamentos')tx.delete(tenantDoc('ocupacao',id));
-            if(auditAllowed())tx.set(newAuditRef(),auditEntry('excluir',colName,id,previous.data(),null));
+            tx.set(requiredAuditRef(),auditEntry('excluir',colName,id,previous.data(),null));
           });
         }else{
           state[colName]=state[colName].filter(item=>item.id!==id);saveDemoCollection(colName,state[colName]);
@@ -4116,6 +4176,7 @@
     }
 
     function detachFirestoreListeners() {
+      auditStopListening();
       unsubscribers.forEach(u => u());
       unsubscribers = [];
     }
@@ -4264,7 +4325,8 @@
       }
 
       state.currentModule = target;
-      if(target === 'auditoria') loadTenantAudit();
+      if(target === 'auditoria'){if(!auditLiveUnsubscribe)loadTenantAudit();}
+      else auditStopListening();
 
       document.querySelectorAll('.module-view').forEach(sec => sec.classList.add('hidden'));
       const activeSec = document.getElementById(`view-${target}`);
@@ -4653,7 +4715,7 @@
           const batch = writeBatch(db);
           const oldUser=state.usuarios.find(u=>u.id===editId)||{};
           batch.update(tenantDoc('usuarios', editId), { nome, email, perfil, ativo, permissions, deletePermissions });
-          if(auditAllowed())batch.set(newAuditRef(),auditEntry('alterar','usuarios',editId,oldUser,{...oldUser,nome,email,perfil,ativo,permissions,deletePermissions}));
+          batch.set(requiredAuditRef(),auditEntry('alterar','usuarios',editId,oldUser,{...oldUser,nome,email,perfil,ativo,permissions,deletePermissions}));
           batch.update(doc(db, 'saas_membros', editId), { ativo, nome, email });
           await batch.commit();
         } else {
@@ -4705,7 +4767,7 @@
           tx.set(doc(db,'saas_membros',createdUid),{tenantId,role:'staff',ativo,nome,email,criadoEm:new Date().toISOString()});
           tx.set(tenantDoc('usuarios',createdUid),{uid:createdUid,nome,email,perfil,ativo,permissions,deletePermissions,createdAt:new Date().toISOString()});
           tx.set(counterRef,{count:current+1,lastId:createdUid,updatedAt:serverTimestamp()});
-          if(auditAllowed())tx.set(newAuditRef(),auditEntry('criar','usuarios',createdUid,null,{nome,email,perfil,ativo,permissions,deletePermissions}));
+          tx.set(requiredAuditRef(),auditEntry('criar','usuarios',createdUid,null,{nome,email,perfil,ativo,permissions,deletePermissions}));
         },{maxAttempts:5}); }
         catch(err){ console.error('Falha ao vincular perfil; conta do Auth pode ter sido criada sem perfil.',err);showToast('Não foi possível vincular o usuário: '+err.message+'; procure o suporte para eliminar o login não vinculado de autenticacao.','error');return; }
       } else {
@@ -4765,7 +4827,7 @@
       if (!useDemoMode && db) {
         const batch = writeBatch(db);
         batch.update(tenantDoc('usuarios', id), { ativo: nextState });
-        if(auditAllowed())batch.set(newAuditRef(),auditEntry('alterar','usuarios',id,usr,{...usr,ativo:nextState}));
+        batch.set(requiredAuditRef(),auditEntry('alterar','usuarios',id,usr,{...usr,ativo:nextState}));
         batch.update(doc(db, 'saas_membros', id), { ativo: nextState });
         await batch.commit();
       } else {
@@ -4790,7 +4852,7 @@
       if (!useDemoMode && db) {
         const batch = writeBatch(db);
         batch.update(tenantDoc('usuarios', id), { ativo: false });
-        if(auditAllowed())batch.set(newAuditRef(),auditEntry('revogar','usuarios',id,usr,{...usr,ativo:false}));
+        batch.set(requiredAuditRef(),auditEntry('revogar','usuarios',id,usr,{...usr,ativo:false}));
         batch.update(doc(db, 'saas_membros', id), { ativo: false });
         await batch.commit();
       } else {
@@ -7002,7 +7064,7 @@
       if (!useDemoMode && db) {
         const batch=writeBatch(db);
         batch.set(tenantDoc('configAgendamento','geral'),newCfg);
-        if(auditAllowed())batch.set(newAuditRef(),auditEntry('alterar','configAgendamento','geral',previousBookingConfig,newCfg));
+        batch.set(requiredAuditRef(),auditEntry('alterar','configAgendamento','geral',previousBookingConfig,newCfg));
         await batch.commit();
       } else {
         localStorage.setItem(tenantStorageKey('configAgendamento'), JSON.stringify(newCfg));
