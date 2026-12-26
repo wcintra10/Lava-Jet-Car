@@ -2052,27 +2052,50 @@
         </section>
 
 
-        <!-- AUDITORIA DO ESTABELECIMENTO: leitura exclusiva do administrador principal. -->
+        <!-- Auditoria explicada em linguagem simples, exclusiva da direcao do estabelecimento. -->
         <section id="view-auditoria" class="module-view hidden space-y-5">
-          <div class="rounded-2xl bg-graphite-900 border border-graphite-800 p-6 space-y-3">
+          <div class="rounded-2xl bg-graphite-900 border border-graphite-800 p-5 sm:p-6 space-y-4">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
               <div>
-                <h3 class="text-white font-extrabold text-lg flex items-center gap-2"><i data-lucide="history" class="w-5 h-5 text-cyan-400"></i> Historico de alteracoes e exclusoes</h3>
-                <p class="text-xs text-slate-400 mt-1">Consulte quem alterou, o registro e os valores antes e depois. Somente o administrador principal pode consultar.</p>
+                <h3 class="text-white font-extrabold text-lg flex items-center gap-2"><i data-lucide="history" class="w-5 h-5 text-cyan-400"></i> O que aconteceu na empresa?</h3>
+                <p class="text-sm text-slate-300 mt-2">Veja o que foi cadastrado, alterado, excluído ou teve acesso revogado, <strong class="text-white">por qualquer usuário da sua equipe</strong>.</p>
               </div>
-              <button type="button" onclick="loadTenantAudit()" class="rounded-xl bg-cyan-500 text-slate-950 px-4 py-2 text-sm font-bold">Atualizar historico</button>
+              <button type="button" onclick="loadTenantAudit()" class="rounded-xl bg-cyan-500 text-slate-950 px-4 py-2.5 text-sm font-bold shrink-0">Atualizar histórico</button>
             </div>
-            <p class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">Historico operacional registrado pelo aplicativo. Para auditoria inviolavel e cobertura de importacoes, agendamentos anonimos e acessos externos, e necessario backend com trilha independente.</p>
-            <div class="flex flex-col sm:flex-row gap-3">
-              <input id="audit-search" oninput="renderTenantAudit()" placeholder="Buscar usuario, registro ou modulo" class="empresa-field flex-1" />
-              <select id="audit-action-filter" onchange="renderTenantAudit()" class="empresa-field sm:w-48"><option value="">Todas as acoes</option><option value="criar">Criacoes</option><option value="alterar">Alteracoes</option><option value="excluir">Exclusoes</option><option value="revogar">Revogacoes</option></select>
+            <div class="rounded-xl bg-cyan-500/10 border border-cyan-500/20 p-3 text-sm text-cyan-100">
+              <strong>Como ler:</strong> cada registro mostra quem fez a ação e o que mudou. Clique em <strong>Ver detalhes</strong> para comparar os campos, sem precisar entender códigos ou JSON.
             </div>
-            <p id="audit-summary" class="text-xs text-slate-400">Clique em Atualizar historico para consultar.</p>
-            <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead><tr class="border-b border-graphite-700 text-slate-400 uppercase"><th class="py-3 px-2">Data</th><th class="py-3 px-2">Usuario</th><th class="py-3 px-2">Acao</th><th class="py-3 px-2">Modulo / ID</th><th class="py-3 px-2">Detalhes</th></tr></thead><tbody id="audit-list-body" class="divide-y divide-graphite-800"><tr><td colspan="5" class="py-8 text-center text-slate-500">Nenhum historico consultado.</td></tr></tbody></table></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              <label class="block text-xs text-slate-300 font-semibold">Pesquisar no histórico
+                <input id="audit-search" oninput="renderTenantAudit()" placeholder="Nome, valor, cliente, serviço..." class="empresa-field w-full mt-1" />
+              </label>
+              <label class="block text-xs text-slate-300 font-semibold">Quem fez?
+                <select id="audit-user-filter" onchange="renderTenantAudit()" class="empresa-field w-full mt-1"><option value="">Todos os usuários</option></select>
+              </label>
+              <label class="block text-xs text-slate-300 font-semibold">O que fez?
+                <select id="audit-action-filter" onchange="renderTenantAudit()" class="empresa-field w-full mt-1"><option value="">Todas as ações</option><option value="criar">Cadastrou</option><option value="alterar">Alterou</option><option value="excluir">Excluiu</option><option value="revogar">Revogou acesso</option></select>
+              </label>
+              <label class="block text-xs text-slate-300 font-semibold">Em qual área?
+                <select id="audit-module-filter" onchange="renderTenantAudit()" class="empresa-field w-full mt-1"><option value="">Todas as áreas</option></select>
+              </label>
+            </div>
+            <p id="audit-summary" class="text-xs text-slate-400" aria-live="polite">Consultando os registros da empresa...</p>
+            <div id="audit-list-body" class="space-y-3" aria-live="polite">
+              <p class="text-sm text-slate-400 text-center py-8">Abra o histórico para consultar as atividades.</p>
+            </div>
+            <div class="text-center"><button id="audit-older-btn" type="button" onclick="loadMoreTenantAudit()" class="hidden rounded-xl border border-graphite-700 bg-graphite-850 px-5 py-2.5 text-sm font-semibold text-cyan-300 hover:bg-graphite-800">Carregar registros mais antigos</button></div>
+            <p class="text-xs text-amber-200/90 border-t border-graphite-800 pt-3">Este histórico registra as ações realizadas pelas telas do sistema a partir da implantação da auditoria. Importações antigas, agendamentos feitos por visitantes e mudanças diretas no banco podem não aparecer. Para auditoria inviolável é necessária uma rotina em servidor confiável.</p>
           </div>
-          <div id="audit-detail-box" class="hidden rounded-2xl border border-cyan-500/30 bg-graphite-900 p-5 space-y-3">
-            <div class="flex justify-between gap-3 items-center"><h3 id="audit-detail-title" class="font-bold text-white">Comparacao de dados</h3><button type="button" onclick="document.getElementById('audit-detail-box').classList.add('hidden')" class="text-slate-400 text-xs">Fechar</button></div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><div><p class="text-sm font-bold text-amber-300 mb-2">Antes</p><pre id="audit-before" class="text-xs text-slate-300 whitespace-pre-wrap break-words overflow-y-auto max-h-96 bg-graphite-950 p-3 rounded-xl"></pre></div><div><p class="text-sm font-bold text-emerald-300 mb-2">Depois</p><pre id="audit-after" class="text-xs text-slate-300 whitespace-pre-wrap break-words overflow-y-auto max-h-96 bg-graphite-950 p-3 rounded-xl"></pre></div></div>
+          <div id="audit-detail-box" class="hidden rounded-2xl border border-cyan-500/30 bg-graphite-900 p-5 sm:p-6 space-y-4" tabindex="-1">
+            <div class="flex justify-between gap-3 items-start">
+              <div><p class="text-xs font-bold uppercase tracking-wider text-cyan-300">Detalhamento da ação</p><h3 id="audit-detail-title" class="font-bold text-white text-lg mt-1">Informações alteradas</h3><p id="audit-detail-lead" class="text-sm text-slate-300 mt-1"></p></div>
+              <button type="button" onclick="document.getElementById('audit-detail-box').classList.add('hidden')" class="px-3 py-1.5 rounded-lg border border-graphite-700 text-slate-300 text-xs">Fechar</button>
+            </div>
+            <p id="audit-detail-count" class="text-sm text-cyan-200"></p>
+            <div class="overflow-x-auto rounded-xl border border-graphite-700">
+              <table class="w-full min-w-[400px] text-left text-sm"><thead class="bg-graphite-850 text-slate-300"><tr><th class="px-4 py-3">Qual informação?</th><th class="px-4 py-3">Antes</th><th class="px-4 py-3">Depois</th></tr></thead><tbody id="audit-diff-table" class="divide-y divide-graphite-800"></tbody></table>
+            </div>
+            <p class="text-xs text-slate-400">Por segurança, senhas, tokens e dados internos não são exibidos. Quando a ação é um cadastro, a coluna “Antes” fica vazia; quando é uma exclusão, a coluna “Depois” fica vazia.</p>
           </div>
         </section>
 
@@ -2755,7 +2778,7 @@
       writeBatch,
       query,
       where,
-      getDoc, getDocs, orderBy, limit,
+      getDoc, getDocs, orderBy, limit, startAfter,
       runTransaction, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -3624,8 +3647,14 @@
       renderAll();
     }
 
-    // Auditoria operacional: captura antes/depois; o evento e escrito no mesmo lote
-    // das operacoes correntes. Para trilha inviolavel, e necessario backend confiavel.
+    // AUDITORIA: um registro por operação, no mesmo lote/transação quando suportado.
+    // Também registra as ações dos funcionários ativos da empresa, não só do dono.
+    // Estas entradas são operacionais, não constituem um log inviolável de servidor.
+    function auditLogoFingerprint(text){
+      let hash=2166136261;
+      for(let i=0;i<text.length;i++){hash=Math.imul(hash^text.charCodeAt(i),16777619);}
+      return (hash>>>0).toString(16).padStart(8,'0');
+    }
     function auditSnapshot(value,depth=0){
       if(value===undefined || value===null)return null;
       if(depth>5)return '[estrutura profunda]';
@@ -3636,20 +3665,24 @@
       if(typeof value==='object'){
         const out={};
         Object.entries(value).slice(0,75).forEach(([key,val])=>{
-          if(/senha|password|token|secret|api.?key|logoData|credential|authorization/i.test(key))out[key]='[oculto por seguranca]';
+          if(key==='logoData')out[key]=typeof val==='string'&&val.length?`Imagem cadastrada [${auditLogoFingerprint(val)}]`:'Nenhuma imagem';
+          else if(/senha|password|token|secret|api.?key|credential|authorization/i.test(key))out[key]='[dado protegido]';
           else out[key]=auditSnapshot(val,depth+1);
         });
         return out;
       }
       return String(value);
     }
-    function auditAllowed(){return !state.isPublicBookingMode && !useDemoMode && !!db && !!auth?.currentUser?.uid;}
+    function auditAllowed(){return !state.isPublicBookingMode && !useDemoMode && !!db && !!tenantId && !!auth?.currentUser?.uid;}
     function newAuditRef(){return doc(tenantCollection('auditoria'));}
     function auditEntry(action,colName,id,before,after){
+      const currentUid=auth.currentUser.uid;
+      const actor=state.usuarios.find(u=>u.uid===currentUid||u.id===currentUid);
+      const currentName=actor?.nome || (state.currentUser.uid===currentUid ? state.currentUser.nome : '') || auth.currentUser.email?.split('@')[0] || 'Usuário';
       return {
-        uid:auth.currentUser.uid,
+        uid:currentUid,
         email:auth.currentUser.email||'',
-        nome:state.currentUser.nome||auth.currentUser.email||'Usuario',
+        nome:String(currentName).slice(0,155),
         acao:action,
         colecao:colName,
         registro:String(id),
@@ -3658,43 +3691,242 @@
         criadoEm:serverTimestamp()
       };
     }
-    async function auditSimpleChange(action,colName,id,before,after){
-      if(!auditAllowed())return;
-      await setDoc(newAuditRef(),auditEntry(action,colName,id,before,after));
-    }
+    // Os registros anteriores permanecem legíveis no novo visual, sem conversão no banco.
     function auditDate(date){
-      try{return date?.toDate?.().toLocaleString('pt-BR') || String(date||'');}catch(_){return String(date||'');}
-    }
-    window.loadTenantAudit=async function(){
-      if(!isCurrentUserMasterAdmin())return;
-      const summary=document.getElementById('audit-summary');
-      if(summary)summary.textContent='Consultando ultimos registros...';
       try{
-        if(!useDemoMode&&db){
-          const snap=await getDocs(query(tenantCollection('auditoria'),orderBy('criadoEm','desc'),limit(150)));
-          state.auditEvents=snap.docs.map(d=>({id:d.id,...d.data()}));
-        }else{state.auditEvents=[];}
-        renderTenantAudit();
-      }catch(error){console.error('Auditoria indisponivel',error);if(summary)summary.textContent='Nao foi possivel consultar o historico. Confira as permissoes do estabelecimento.';}
+        const d=date?.toDate?.()||(typeof date==='string'?new Date(date):date instanceof Date?date:null);
+        return d && !Number.isNaN(d.getTime()) ? d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : 'Horário não registrado';
+      }catch(_){return 'Horário não registrado';}
+    }
+    const AUDIT_PAGE_SIZE=100;
+    const AUDIT_COLLECTION_LABELS={
+      lavagens:'Lavagens / Pátio',servicos:'Serviços e preços',estoque:'Estoque',
+      funcionarios:'Funcionários',lancamentosEquipe:'Comissões e vales',
+      despesas:'Financeiro / Despesas',usuarios:'Usuários e permissões',
+      agendamentos:'Agendamento',configEmpresa:'Dados da empresa',
+      configAgendamento:'Horários do agendamento',backup:'Restauração de backup'
     };
+    const AUDIT_FIELD_LABELS={
+      cliente:'Cliente',clienteNome:'Cliente',nome:'Nome',email:'E-mail',telefone:'Telefone / WhatsApp',
+      whatsapp:'WhatsApp',placa:'Placa do veículo',veiculo:'Veículo / modelo',servicoNome:'Serviço realizado',
+      servicoId:'Serviço selecionado',valor:'Valor',preco:'Preço',quantidade:'Quantidade em estoque',
+      qtd:'Quantidade',estoqueMinimo:'Estoque mínimo',quantidadeMinima:'Estoque mínimo',unidade:'Unidade',
+      data:'Data do atendimento',horario:'Horário',status:'Situação',pago:'Pagamento',
+      pagamento:'Forma de pagamento',formaPagamento:'Forma de pagamento',metodoPagamento:'Forma de pagamento',
+      descricao:'Descrição',observacao:'Observações',observacoes:'Observações',tipo:'Tipo',categoria:'Categoria',
+      cargo:'Cargo / Função',funcionarioId:'Funcionário responsável',funcionarioNome:'Funcionário responsável',
+      lavadorId:'Lavador responsável',lavadorNome:'Lavador responsável',tempo:'Duração estimada',
+      tempoEstimado:'Duração estimada',ativo:'Acesso ativo',perfil:'Função do usuário',
+      porcentagem:'Percentual de comissão',comissao:'Comissão',valorPadrao:'Valor padrão',
+      vagasPorHorario:'Vagas por horário',horarios:'Horários disponíveis',diasSemana:'Dias de atendimento',
+      whatsappStudio:'WhatsApp para agendamentos',slogan:'Slogan',razaoSocial:'Razão social',
+      cnpj:'CNPJ',inscricaoEstadual:'Inscrição estadual',logradouro:'Rua / Avenida',numero:'Número',
+      complemento:'Complemento',bairro:'Bairro',cidade:'Cidade',uf:'Estado',cep:'CEP',
+      instagram:'Instagram',site:'Site',horarioAtendimento:'Horário de funcionamento',rodape:'Mensagem de rodapé',
+      logoData:'Logotipo da empresa',origem:'Origem do registro',tempoMedio:'Tempo médio',
+      horarioInicio:'Hora de início',horarioFim:'Hora de término'
+    };
+    const AUDIT_HIDDEN_FIELDS=new Set(['id','uid','createdAt','criadoEm','updatedAt','atualizadoEm','registroMes','month','lastId']);
+    function auditCollectionLabel(collectionName){return AUDIT_COLLECTION_LABELS[collectionName]||'Outra área do sistema';}
+    function auditActor(row){
+      const member=state.usuarios.find(u=>u.uid===row.uid||u.id===row.uid);
+      const stored=String(row.nome||'').trim();
+      const email=String(row.email||'').trim();
+      const generic=/^(administrador|admin|usu[aá]rio|operador)$/i.test(stored);
+      if(member?.nome && (generic || !stored || stored.toLowerCase()===email.split('@')[0]?.toLowerCase()))return member.nome;
+      return stored || member?.nome || email || 'Usuário não identificado';
+    }
+    function auditTarget(row){
+      const values=(row.acao==='excluir'?row.antes:row.depois)||row.antes||{};
+      const desc=v=>String(v??'').trim().slice(0,95);
+      const a=desc(values.cliente||values.clienteNome||values.nome||values.descricao||values.servicoNome||'');
+      const placa=desc(values.placa||'');
+      if(row.colecao==='lavagens')return `lavagem${a?' de '+a:''}${placa?' ('+placa+')':''}`;
+      if(row.colecao==='agendamentos')return `agendamento${a?' de '+a:''}${placa?' ('+placa+')':''}`;
+      if(row.colecao==='servicos')return `serviço${a?' “'+a+'”':''}`;
+      if(row.colecao==='estoque')return `produto${a?' “'+a+'”':''}`;
+      if(row.colecao==='funcionarios')return `funcionário${a?' “'+a+'”':''}`;
+      if(row.colecao==='lancamentosEquipe')return `lançamento da equipe${a?' (“'+a+'”)':''}`;
+      if(row.colecao==='despesas')return `despesa${a?' “'+a+'”':''}`;
+      if(row.colecao==='usuarios')return `acesso${a?' de '+a:''}`;
+      if(row.colecao==='configEmpresa')return 'dados do estabelecimento';
+      if(row.colecao==='configAgendamento')return 'configurações do agendamento';
+      return `${auditCollectionLabel(row.colecao).toLowerCase()}${a?' – '+a:''}`;
+    }
+    function auditFieldLabel(path){
+      const parts=path.split('.');
+      if(parts[0]==='permissions'&&parts.length>=3){
+        const mod=ACCESS_SCHEMA.find(m=>m.id===parts[1]);
+        const tab=mod?.tabs.find(t=>t.id===parts[2]);
+        return `Acesso: ${(mod?.label||parts[1]).replace(/^\d+\.\s*/, '')}${tab?' / '+tab.label:''}`;
+      }
+      if(parts[0]==='deletePermissions'&&parts.length>=2)return `Pode excluir: ${auditCollectionLabel(parts[1])}`;
+      const key=parts[parts.length-1];
+      return AUDIT_FIELD_LABELS[key]||key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/^./,c=>c.toUpperCase());
+    }
+    function auditFlatten(value,prefix='',out={}){
+      if(value===null||value===undefined)return out;
+      if(value && typeof value==='object' && !Array.isArray(value)){
+        Object.entries(value).forEach(([key,v])=>{
+          const path=prefix?`${prefix}.${key}`:key;
+          if(AUDIT_HIDDEN_FIELDS.has(key)||/senha|password|token|secret|api.?key|credential|authorization/i.test(key))return;
+          auditFlatten(v,path,out);
+        });
+      }else if(prefix){out[prefix]=value;}
+      return out;
+    }
+    function auditChanges(row){
+      const before=auditFlatten(row.antes||{}),after=auditFlatten(row.depois||{});
+      return [...new Set([...Object.keys(before),...Object.keys(after)])]
+        .filter(key=>JSON.stringify(before[key])!==JSON.stringify(after[key]))
+        .sort((a,b)=>auditFieldLabel(a).localeCompare(auditFieldLabel(b),'pt-BR'))
+        .slice(0,180)
+        .map(key=>({key,label:auditFieldLabel(key),before:before[key],after:after[key]}));
+    }
+    function auditFormatValue(key,value){
+      if(value===null||value===undefined||value==='')return '—';
+      if(key==='logoData')return value==='Nenhuma imagem'?'Sem logotipo':'Imagem cadastrada (conteúdo protegido)';
+      if(typeof value==='boolean'){
+        if(key.startsWith('permissions.')||key.startsWith('deletePermissions.'))return value?'Permitido':'Não permitido';
+        if(key==='ativo')return value?'Ativo':'Bloqueado';
+        return value?'Sim':'Não';
+      }
+      if(typeof value==='number'){
+        if(/(^|\.)(valor|preco|custo|comissao|saldo|total|valorPadrao)$/i.test(key))return value.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+        return value.toLocaleString('pt-BR');
+      }
+      if(Array.isArray(value)){
+        if(key.endsWith('diasSemana')){
+          const weekday=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+          return value.map(v=>weekday[Number(v)]||String(v)).join(', ')||'Nenhum';
+        }
+        return value.map(v=>typeof v==='object'?JSON.stringify(v):String(v)).join(', ')||'Nenhum';
+      }
+      if(typeof value==='object')return Object.entries(value).map(([k,v])=>`${auditFieldLabel(k)}: ${auditFormatValue(k,v)}`).join('; ');
+      const str=String(value);
+      if(/^\d{4}-\d{2}-\d{2}$/.test(str)){
+        const [year,month,day]=str.split('-');return `${day}/${month}/${year}`;
+      }
+      if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(str)){
+        const date=new Date(str);if(!Number.isNaN(date.getTime()))return date.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+      }
+      if(/^\[dado protegido\]$|^\[oculto por seguranca\]$/.test(str))return 'Informação protegida';
+      return str.length>340?str.slice(0,337)+'...':str;
+    }
+    function auditActionStyle(action){
+      return ({criar:['Cadastrou','emerald'],alterar:['Alterou','cyan'],excluir:['Excluiu','rose'],revogar:['Revogou acesso','amber']})[action]||['Atividade','slate'];
+    }
+    function auditSentence(row,changes){
+      const actor=auditActor(row),target=auditTarget(row);
+      if(row.acao==='criar')return `${actor} cadastrou ${target}.`;
+      if(row.acao==='excluir')return `${actor} excluiu ${target}.`;
+      if(row.acao==='revogar')return `${actor} revogou ${target}.`;
+      if(changes.length===1){
+        const c=changes[0];
+        return `${actor} alterou “${c.label}” em ${target}: ${auditFormatValue(c.key,c.before)} → ${auditFormatValue(c.key,c.after)}.`;
+      }
+      if(!changes.length)return `${actor} atualizou ${target}, mas o registro anterior não tem campos comparáveis disponíveis.`;
+      return `${actor} alterou ${changes.length} informações em ${target} (${changes.slice(0,3).map(x=>x.label).join(', ')}${changes.length>3?'…':''}).`;
+    }
+    function auditNormalized(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');}
+    function auditUpdateFilters(){
+      const userSelect=document.getElementById('audit-user-filter');
+      const moduleSelect=document.getElementById('audit-module-filter');
+      if(!userSelect||!moduleSelect)return;
+      const selectedUser=userSelect.value,selectedModule=moduleSelect.value;
+      const users=new Map();
+      state.auditEvents.forEach(row=>{if(row.uid)users.set(row.uid,auditActor(row));});
+      userSelect.innerHTML='<option value="">Todos os usuários</option>'+[...users.entries()]
+        .sort((a,b)=>a[1].localeCompare(b[1],'pt-BR'))
+        .map(([uid,nome])=>`<option value="${escapeHTML(uid)}">${escapeHTML(nome)}</option>`).join('');
+      if(users.has(selectedUser))userSelect.value=selectedUser;
+      const modules=[...new Set(state.auditEvents.map(x=>x.colecao).filter(Boolean))];
+      moduleSelect.innerHTML='<option value="">Todas as áreas</option>'+modules
+        .sort((a,b)=>auditCollectionLabel(a).localeCompare(auditCollectionLabel(b),'pt-BR'))
+        .map(name=>`<option value="${escapeHTML(name)}">${escapeHTML(auditCollectionLabel(name))}</option>`).join('');
+      if(modules.includes(selectedModule))moduleSelect.value=selectedModule;
+    }
+    let auditPageCursor=null,auditHasMore=false,auditBusy=false;
+    async function fetchAuditPage(reset){
+      if(!isCurrentUserMasterAdmin()||auditBusy)return;
+      auditBusy=true;
+      const summary=document.getElementById('audit-summary');
+      const olderBtn=document.getElementById('audit-older-btn');
+      if(summary)summary.textContent=reset?'Carregando atividades da equipe...':'Carregando registros anteriores...';
+      if(olderBtn)olderBtn.disabled=true;
+      try{
+        if(useDemoMode||!db){if(reset)state.auditEvents=[];auditHasMore=false;renderTenantAudit();return;}
+        const constraints=[orderBy('criadoEm','desc')];
+        if(!reset && auditPageCursor)constraints.push(startAfter(auditPageCursor));
+        constraints.push(limit(AUDIT_PAGE_SIZE));
+        const docs=await getDocs(query(tenantCollection('auditoria'),...constraints));
+        if(reset)state.auditEvents=[];
+        const existing=new Set(state.auditEvents.map(x=>x.id));
+        docs.docs.forEach(d=>{if(!existing.has(d.id)){state.auditEvents.push({id:d.id,...d.data()});existing.add(d.id);}});
+        if(docs.docs.length)auditPageCursor=docs.docs[docs.docs.length-1];
+        else if(reset)auditPageCursor=null;
+        auditHasMore=docs.docs.length===AUDIT_PAGE_SIZE;
+        auditUpdateFilters();
+        renderTenantAudit();
+      }catch(error){
+        console.error('Falha ao consultar auditoria',error);
+        if(summary)summary.textContent='Não foi possível consultar o histórico. Confirme que você está no login do proprietário e que as regras de auditoria estão publicadas.';
+      }finally{
+        auditBusy=false;
+        if(olderBtn){olderBtn.disabled=false;olderBtn.classList.toggle('hidden',!auditHasMore);}
+      }
+    }
+    window.loadTenantAudit=()=>fetchAuditPage(true);
+    window.loadMoreTenantAudit=()=>fetchAuditPage(false);
     window.renderTenantAudit=function(){
       if(!isCurrentUserMasterAdmin())return;
-      const term=String(document.getElementById('audit-search')?.value||'').toLocaleLowerCase();
+      const term=auditNormalized(document.getElementById('audit-search')?.value||'');
       const action=document.getElementById('audit-action-filter')?.value||'';
-      const matches=state.auditEvents.filter(row=>(!action||row.acao===action)&&(!term||[row.nome,row.email,row.colecao,row.registro].join(' ').toLocaleLowerCase().includes(term)));
-      document.getElementById('audit-summary').textContent=`${matches.length} registro(s) exibidos. Consulta limitada aos 150 eventos mais recentes, para economizar leituras.`;
+      const user=document.getElementById('audit-user-filter')?.value||'';
+      const mod=document.getElementById('audit-module-filter')?.value||'';
+      const matches=state.auditEvents.filter(row=>{
+        if(action && row.acao!==action)return false;
+        if(user && row.uid!==user)return false;
+        if(mod && row.colecao!==mod)return false;
+        if(!term)return true;
+        const changes=auditChanges(row);
+        const text=[auditActor(row),row.email,auditCollectionLabel(row.colecao),auditTarget(row),auditSentence(row,changes),
+          ...changes.flatMap(c=>[c.label,auditFormatValue(c.key,c.before),auditFormatValue(c.key,c.after)])].join(' ');
+        return auditNormalized(text).includes(term);
+      });
+      const summary=document.getElementById('audit-summary');
+      if(summary)summary.textContent=`${matches.length} atividade(s) encontrada(s) nos ${state.auditEvents.length} registros carregados. ${auditHasMore?'Existem registros anteriores; use o botão abaixo para procurar mais.':'Todas as atividades disponíveis nesta consulta foram carregadas.'}`;
       const body=document.getElementById('audit-list-body');
-      body.innerHTML=matches.length?matches.map(row=>{
-        const idx=state.auditEvents.indexOf(row);
-        return `<tr class="hover:bg-graphite-850"><td class="py-3 px-2 text-slate-300">${escapeHTML(auditDate(row.criadoEm))}</td><td class="px-2 py-3"><span class="font-semibold text-white">${escapeHTML(row.nome||'-')}</span><p class="text-slate-400">${escapeHTML(row.email||'')}</p></td><td class="px-2 py-3 text-cyan-300 font-semibold">${escapeHTML(row.acao||'')}</td><td class="px-2 py-3"><strong class="text-white">${escapeHTML(row.colecao||'')}</strong><p class="font-mono text-slate-400">${escapeHTML(row.registro||'')}</p></td><td class="px-2 py-3"><button type="button" onclick="showAuditDetail(${idx})" class="rounded-lg bg-cyan-500/10 border border-cyan-500/30 px-3 py-1.5 text-cyan-300 font-bold">Antes / Depois</button></td></tr>`;
-      }).join(''):'<tr><td colspan="5" class="py-8 text-center text-slate-500">Nenhuma alteracao encontrada.</td></tr>';
+      if(!body)return;
+      if(!matches.length){
+        body.innerHTML=`<div class="py-10 text-center rounded-xl border border-dashed border-graphite-700 text-slate-400 text-sm">${state.auditEvents.length?'Não foram encontradas atividades com estes filtros.':'Ainda não há atividades registradas. As operações feitas antes da auditoria não são recuperadas automaticamente.'}</div>`;
+        return;
+      }
+      body.innerHTML=matches.map(row=>{
+        const index=state.auditEvents.indexOf(row);
+        const diffs=auditChanges(row);
+        const [label,color]=auditActionStyle(row.acao);
+        const badgeClass={emerald:'text-emerald-300 bg-emerald-500/10 border-emerald-500/30',cyan:'text-cyan-300 bg-cyan-500/10 border-cyan-500/30',rose:'text-rose-300 bg-rose-500/10 border-rose-500/30',amber:'text-amber-300 bg-amber-500/10 border-amber-500/30'}[color]||'text-slate-300 bg-graphite-850 border-graphite-700';
+        const summaryText=auditSentence(row,diffs);
+        const teaser=diffs.filter(x=>x.key!=='logoData').slice(0,2).map(change=>`<span class="rounded-md bg-graphite-850 px-2 py-1 text-[11px] text-slate-300">${escapeHTML(change.label)}: <span class="text-amber-200">${escapeHTML(auditFormatValue(change.key,change.before))}</span> → <span class="text-emerald-200">${escapeHTML(auditFormatValue(change.key,change.after))}</span></span>`).join('');
+        return `<article class="rounded-xl bg-graphite-850/70 border border-graphite-700 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center gap-2"><span class="text-[11px] font-bold border rounded-lg px-2.5 py-1 ${badgeClass}">${label}</span><span class="text-xs text-slate-400">${escapeHTML(auditCollectionLabel(row.colecao))}</span><span class="text-xs text-slate-500 ml-auto">${escapeHTML(auditDate(row.criadoEm))}</span></div>
+          <p class="text-sm sm:text-base font-semibold text-white leading-relaxed">${escapeHTML(summaryText)}</p>
+          <p class="text-xs text-slate-400">Responsável: <span class="text-slate-200 font-semibold">${escapeHTML(auditActor(row))}</span>${row.email?' · '+escapeHTML(row.email):''}</p>
+          ${teaser?`<div class="flex flex-wrap gap-2">${teaser}</div>`:''}
+          <button type="button" onclick="showAuditDetail(${index})" class="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-2 text-sm font-semibold text-cyan-300 hover:bg-cyan-500/20">Ver exatamente o que mudou</button>
+        </article>`;
+      }).join('');
     };
     window.showAuditDetail=function(index){
       if(!isCurrentUserMasterAdmin())return;
       const row=state.auditEvents[index];if(!row)return;
-      document.getElementById('audit-detail-title').textContent=`${row.acao} - ${row.colecao} / ${row.registro}`;
-      document.getElementById('audit-before').textContent=JSON.stringify(row.antes??null,null,2);
-      document.getElementById('audit-after').textContent=JSON.stringify(row.depois??null,null,2);
+      const changes=auditChanges(row);
+      document.getElementById('audit-detail-title').textContent=`${auditActionStyle(row.acao)[0]}: ${auditTarget(row)}`;
+      document.getElementById('audit-detail-lead').textContent=`Responsável: ${auditActor(row)} · ${auditDate(row.criadoEm)} · Área: ${auditCollectionLabel(row.colecao)}`;
+      document.getElementById('audit-detail-count').textContent=`${changes.length} ${changes.length===1?'informação apresentada':'informações apresentadas'} nesta ação.`;
+      const body=document.getElementById('audit-diff-table');
+      body.innerHTML=changes.length?changes.map(c=>`<tr><td class="px-4 py-3 font-semibold text-white align-top">${escapeHTML(c.label)}</td><td class="px-4 py-3 align-top text-amber-200 break-words">${escapeHTML(auditFormatValue(c.key,c.before))}</td><td class="px-4 py-3 align-top text-emerald-200 break-words">${escapeHTML(auditFormatValue(c.key,c.after))}</td></tr>`).join(''):'<tr><td colspan="3" class="px-4 py-6 text-slate-400">Não há campos comparáveis disponíveis neste registro antigo. Isso pode ocorrer quando apenas informações técnicas ou dados protegidos foram alterados.</td></tr>';
       const box=document.getElementById('audit-detail-box');box.classList.remove('hidden');box.scrollIntoView({behavior:'smooth',block:'nearest'});
     };
 
