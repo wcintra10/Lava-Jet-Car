@@ -2,6 +2,7 @@
 <html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
+  <meta name="lavajet-audit-build" content="v4.0-20261226">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lava Jet Car | Gestão de Lava Jato & Estética Automotiva</title>
   <meta name="theme-color" content="#0d111a" />
@@ -832,6 +833,13 @@
         <button type="button" onclick="installTenantApp()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 text-xs font-semibold">
           <i data-lucide="download" class="w-4 h-4"></i> Instalar aplicativo
         </button>
+        <div class="rounded-xl border border-graphite-700 bg-graphite-850/70 p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-semibold text-slate-300">Diagnóstico de auditoria</span><span class="text-[10px] text-cyan-300 font-mono">v4.0</span></div>
+          <button type="button" id="audit-self-test-btn" onclick="testTenantAudit()" class="w-full flex items-center justify-center gap-2 rounded-lg px-3 py-2 border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 text-xs font-bold hover:bg-cyan-500/20">
+            <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> Testar minha auditoria
+          </button>
+          <p id="audit-self-test-result" class="text-[10px] text-slate-400 leading-relaxed" aria-live="polite">Teste de registro; não altera cadastros.</p>
+        </div>
         <button id="logout-btn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-graphite-850 hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 border border-graphite-800 hover:border-rose-500/30 text-xs font-semibold transition cursor-pointer">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
           <span>Sair do Sistema</span>
@@ -2079,12 +2087,37 @@
                 <select id="audit-module-filter" onchange="renderTenantAudit()" class="empresa-field w-full mt-1"><option value="">Todas as áreas</option></select>
               </label>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2"><p id="audit-summary" class="text-xs text-slate-400" aria-live="polite">Consultando as atividades de todos os usuários da empresa...</p><button type="button" onclick="auditResetFilters()" class="text-xs font-semibold text-cyan-300 hover:underline">Mostrar todos os usuários e ações</button></div><p class="text-xs text-slate-400">Se Moisés não aparecer no filtro de responsáveis, pode ser que as ações tenham sido realizadas antes desta atualização ou com uma versão antiga instalada no aparelho dele.</p>
+            <div class="rounded-xl border border-cyan-500/30 bg-slate-950/60 p-4 space-y-3">
+              <div class="flex items-start gap-2">
+                <i data-lucide="search-check" class="w-5 h-5 text-cyan-300 shrink-0 mt-0.5"></i>
+                <div><h4 class="text-sm font-extrabold text-white">Conferir as atividades de um funcionário no banco</h4>
+                <p class="text-xs text-slate-300 mt-1">Esta consulta procura diretamente pelo cadastro do funcionário. Não depende apenas das 100 atividades recentes. Use para conferir exclusões feitas por Moisés ou por outro membro da equipe.</p></div>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2 sm:items-end">
+                <label class="flex-1 text-xs font-semibold text-slate-300">Funcionário da empresa
+                  <select id="audit-deep-user" class="empresa-field w-full mt-1"><option value="">Selecione um usuario cadastrado</option></select>
+                </label>
+                <button type="button" id="audit-deep-search-btn" onclick="auditFindEmployee()" class="rounded-xl bg-cyan-500 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-400">Buscar ações desse funcionário</button>
+              </div>
+              <p id="audit-deep-result" class="text-xs text-cyan-100" aria-live="polite">Escolha Moisés ou qualquer funcionário cadastrado para consultar os eventos gravados no servidor.</p>
+              <div class="border-t border-slate-700 pt-3 space-y-2">
+                <label class="block text-xs text-slate-300 font-semibold">Conferir um evento pelo código informado no teste do funcionário
+                  <input id="audit-event-code" class="empresa-field w-full mt-1" placeholder="Cole aqui o código de auditoria" autocomplete="off" />
+                </label>
+                <button type="button" onclick="auditCheckEventCode()" class="rounded-lg border border-cyan-500/50 px-3 py-2 text-xs font-bold text-cyan-200">Localizar evento pelo código</button>
+                <p id="audit-event-check-result" class="text-xs text-slate-300" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2"><p id="audit-summary" class="text-xs text-slate-400" aria-live="polite">Consultando as atividades de todos os usuários da empresa...</p><button type="button" onclick="auditResetFilters()" class="text-xs font-semibold text-cyan-300 hover:underline">Mostrar todos os usuários e ações</button></div>
+            <div class="rounded-xl border border-amber-600/30 bg-amber-950/15 p-3 text-xs text-amber-100 space-y-1">
+              <p class="font-bold">Não aparece a exclusão de um funcionário?</p>
+              <p>Peça para ele abrir o sistema e tocar em <strong>Testar minha auditoria</strong>, abaixo do perfil. O teste aparecerá aqui com o nome dele e a empresa. Se não aparecer, confira a conta, a empresa e se ambos estão usando a versão <strong>v4.0</strong>. A exclusão de um funcionário será bloqueada no banco caso não venha acompanhada do registro correspondente de auditoria.</p>
+            </div>
             <div id="audit-list-body" class="space-y-3" aria-live="polite">
               <p class="text-sm text-slate-400 text-center py-8">Abra o histórico para consultar as atividades.</p>
             </div>
             <div class="text-center"><button id="audit-older-btn" type="button" onclick="loadMoreTenantAudit()" class="hidden rounded-xl border border-graphite-700 bg-graphite-850 px-5 py-2.5 text-sm font-semibold text-cyan-300 hover:bg-graphite-800">Carregar registros mais antigos</button></div>
-            <p class="text-xs text-amber-200/90 border-t border-graphite-800 pt-3">Versão de auditoria: equipe em tempo real (26/12/2026). Este histórico registra as ações realizadas pelas telas do sistema a partir da implantação da auditoria. Importações antigas, agendamentos feitos por visitantes e mudanças diretas no banco podem não aparecer. Para auditoria inviolável é necessária uma rotina em servidor confiável.</p>
+            <p class="text-xs text-amber-200/90 border-t border-graphite-800 pt-3">Versão de auditoria: v4.0 — verificações por funcionário e exclusões vinculadas (26/12/2026). Este histórico registra as ações realizadas pelas telas do sistema a partir da implantação da auditoria. Importações antigas, agendamentos feitos por visitantes e mudanças diretas no banco podem não aparecer. Para auditoria inviolável é necessária uma rotina em servidor confiável.</p>
           </div>
           <div id="audit-detail-box" class="hidden rounded-2xl border border-cyan-500/30 bg-graphite-900 p-5 sm:p-6 space-y-4" tabindex="-1">
             <div class="flex justify-between gap-3 items-start">
@@ -2778,7 +2811,7 @@
       writeBatch,
       query,
       where,
-      getDoc, getDocs, orderBy, limit, startAfter,
+      getDoc, getDocs, getDocFromServer, getDocsFromServer, orderBy, limit, startAfter,
       runTransaction, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -3679,6 +3712,42 @@
       if(!auditAllowed()) throw new Error('O registro de auditoria da equipe esta indisponivel. Atualize a pagina e tente novamente.');
       return newAuditRef();
     }
+    function requiredDeleteAuditRef(colName,documentId){
+      if(!auditAllowed()) throw new Error('O registro de auditoria nao esta disponivel para confirmar esta exclusao.');
+      // O identificador previsivel permite a validacao obrigatoria no Firestore Rules.
+      return tenantDoc('auditoria',`excluir_${colName}_${documentId}`);
+    }
+    // Teste de gravacao auditavel para todos os membros autenticados.
+    // Nao concede leitura dos logs aos colaboradores e nao altera dados comerciais.
+    const AUDIT_APP_VERSION='v4.0-20261226';
+    window.testTenantAudit=async function(){
+      const btn=document.getElementById('audit-self-test-btn');
+      const result=document.getElementById('audit-self-test-result');
+      if(!auditAllowed()){
+        if(result)result.textContent='Entre com seu login normal no estabelecimento antes de executar este teste.';
+        showToast('A auditoria nao esta pronta para este login. Verifique a conexao.','warning');
+        return;
+      }
+      if(btn)btn.disabled=true;
+      if(result)result.textContent='Verificando permissao de gravacao no banco...';
+      try{
+        const uid=auth.currentUser.uid;
+        const event=doc(tenantCollection('auditoria'));
+        const entry=auditEntry('criar','diagnostico',event.id,null,{
+          status:'Auditoria confirmada',versao:AUDIT_APP_VERSION,
+          empresa:tenantId,operacao:'Teste sem alteracao de dados'
+        });
+        await setDoc(event,entry);
+        if(result)result.textContent=`Gravacao confirmada no servidor! Empresa: ${tenantId} | Login: ${auth.currentUser.email||uid} | UID: ${uid} | Versao: ${AUDIT_APP_VERSION} | CODIGO: ${event.id}. Informe esse codigo ao administrador para conferir o evento diretamente no banco.`;
+        showToast('Seu teste de auditoria foi gravado. Avise ao administrador.','success');
+        if(isCurrentUserMasterAdmin()&&state.currentModule==='auditoria'&&!auditLiveUnsubscribe)loadTenantAudit();
+      }catch(error){
+        console.error('Teste de auditoria falhou:',error);
+        const code=String(error?.code||'');
+        if(result)result.textContent=`Falha ao gravar na empresa ${tenantId}: ${code||error.message}. Avise ao administrador e confira as regras.`;
+        showToast('Teste de auditoria nao foi autorizado: '+(code||error.message),'error');
+      }finally{if(btn)btn.disabled=false;}
+    };
     function auditEntry(action,colName,id,before,after){
       const currentUid=auth.currentUser.uid;
       const actor=state.usuarios.find(u=>u.uid===currentUid||u.id===currentUid);
@@ -3708,7 +3777,8 @@
       funcionarios:'Funcionários',lancamentosEquipe:'Comissões e vales',
       despesas:'Financeiro / Despesas',usuarios:'Usuários e permissões',
       agendamentos:'Agendamento',configEmpresa:'Dados da empresa',
-      configAgendamento:'Horários do agendamento',backup:'Restauração de backup'
+      configAgendamento:'Horários do agendamento',backup:'Restauração de backup',
+      diagnostico:'Teste de auditoria'
     };
     const AUDIT_FIELD_LABELS={
       cliente:'Cliente',clienteNome:'Cliente',nome:'Nome',email:'E-mail',telefone:'Telefone / WhatsApp',
@@ -3822,6 +3892,7 @@
     }
     function auditSentence(row,changes){
       const actor=auditActor(row),target=auditTarget(row);
+      if(row.colecao==='diagnostico')return `${actor} confirmou que sua conta consegue registrar atividades na auditoria desta empresa (teste sem alterar cadastros).`;
       if(row.acao==='criar')return `${actor} cadastrou ${target}.`;
       if(row.acao==='excluir')return `${actor} excluiu ${target}.`;
       if(row.acao==='revogar')return `${actor} revogou ${target}.`;
@@ -3833,6 +3904,80 @@
       return `${actor} alterou ${changes.length} informações em ${target} (${changes.slice(0,3).map(x=>x.label).join(', ')}${changes.length>3?'…':''}).`;
     }
     function auditNormalized(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');}
+    function auditPopulateDeepUsers(){
+      const el=document.getElementById('audit-deep-user');
+      if(!el || !isCurrentUserMasterAdmin())return;
+      const selected=el.value;
+      const staff=(state.usuarios||[]).filter(u=>Boolean(u.uid||u.id))
+        .sort((a,b)=>String(a.nome||a.email||'').localeCompare(String(b.nome||b.email||''),'pt-BR'));
+      el.innerHTML='<option value="">Selecione um usuario cadastrado</option>'+staff.map(u=>{
+        const uid=String(u.uid||u.id);
+        const display=`${u.nome||u.email||'Usuario'}${u.email?' ('+u.email+')':''}`;
+        return `<option value="${escapeHTML(uid)}">${escapeHTML(display)}</option>`;
+      }).join('');
+      if(staff.some(u=>(u.uid||u.id)===selected))el.value=selected;
+    }
+    window.auditFindEmployee=async function(){
+      if(!isCurrentUserMasterAdmin()||!db||useDemoMode)return;
+      const input=document.getElementById('audit-deep-user');
+      const status=document.getElementById('audit-deep-result');
+      const btn=document.getElementById('audit-deep-search-btn');
+      const uid=input?.value||'';
+      if(!uid){if(status)status.textContent='Escolha um funcionario cadastrado para continuar.';return;}
+      const user=state.usuarios.find(u=>(u.uid||u.id)===uid);
+      const name=user?.nome||user?.email||'Funcionario';
+      if(btn)btn.disabled=true;
+      if(status)status.textContent=`Buscando atividades de ${name} diretamente no servidor, sem filtros de data...`;
+      try{
+        const results=await getDocsFromServer(query(tenantCollection('auditoria'),where('uid','==',uid),limit(500)));
+        const rows=results.docs.map(d=>({id:d.id,...d.data()}));
+        auditMerge(rows);
+        const filter=document.getElementById('audit-user-filter');
+        if(filter){
+          if(![...filter.options].some(option=>option.value===uid)){
+            filter.insertAdjacentHTML('beforeend',`<option value="${escapeHTML(uid)}">${escapeHTML(name)}</option>`);
+          }
+          filter.value=uid;
+        }
+        {
+          const action=document.getElementById('audit-action-filter');
+          if(action)action.value='';
+          const module=document.getElementById('audit-module-filter');
+          if(module)module.value='';
+          const search=document.getElementById('audit-search');
+          if(search)search.value='';
+          renderTenantAudit();
+        }
+        if(status)status.textContent=rows.length
+          ?`O banco confirmou ${rows.length} atividade(s) de ${name} na empresa ${tenantId}. Os registros encontrados foram adicionados ao historico abaixo.${rows.length===500?' A consulta atingiu o limite de 500 eventos e pode haver outros anteriores.':''}`
+          :`O banco respondeu que nao encontrou eventos gravados pelo usuario ${name} (UID ${uid}) na empresa ${tenantId}. Se ele realmente excluiu algo, verifique se o navegador dele mostra a versao v4.0 e se a exclusao foi confirmada no servidor.`;
+      }catch(error){
+        console.error('Falha na busca direta de auditoria por funcionario:',error);
+        if(status)status.textContent=`Falha na consulta ao servidor: ${error?.code||error?.message||'erro desconhecido'}. Verifique as regras publicadas e a conexao.`;
+      }finally{if(btn)btn.disabled=false;}
+    };
+    window.auditCheckEventCode=async function(){
+      if(!isCurrentUserMasterAdmin()||!db||useDemoMode)return;
+      const code=String(document.getElementById('audit-event-code')?.value||'').trim();
+      const status=document.getElementById('audit-event-check-result');
+      if(!/^[A-Za-z0-9_-]{5,160}$/.test(code)){
+        if(status)status.textContent='Informe o codigo completo mostrado no teste do funcionario.';return;
+      }
+      if(status)status.textContent='Consultando evento diretamente no servidor...';
+      try{
+        const snap=await getDocFromServer(tenantDoc('auditoria',code));
+        if(!snap.exists()){
+          if(status)status.textContent=`Nenhum evento com este codigo foi encontrado na empresa ${tenantId}. Confira se ambos entraram no mesmo estabelecimento.`;
+          return;
+        }
+        const entry={id:snap.id,...snap.data()};
+        auditMerge([entry]);
+        auditResetFilters();
+        if(status)status.textContent=`Evento confirmado no servidor: ${auditActor(entry)} - ${auditActionStyle(entry.acao)[0]} - ${auditCollectionLabel(entry.colecao)}. Ele foi incluido na lista abaixo.`;
+      }catch(error){
+        if(status)status.textContent=`Falha na consulta: ${error?.code||error?.message||'erro desconhecido'}.`;
+      }
+    };
     function auditUpdateFilters(){
       const userSelect=document.getElementById('audit-user-filter');
       const moduleSelect=document.getElementById('audit-module-filter');
@@ -3849,6 +3994,7 @@
         .sort((a,b)=>auditCollectionLabel(a).localeCompare(auditCollectionLabel(b),'pt-BR'))
         .map(name=>`<option value="${escapeHTML(name)}">${escapeHTML(auditCollectionLabel(name))}</option>`).join('');
       if(modules.includes(selectedModule))moduleSelect.value=selectedModule;
+      auditPopulateDeepUsers();
     }
     // Assinatura em tempo real da coleção de auditoria DA EMPRESA, nunca por UID do autor.
     // Apenas o proprietário pode ler; os funcionários criam os eventos nas mutações.
@@ -4058,17 +4204,34 @@
       try{
         if(!useDemoMode&&db){
           const ref=tenantDoc(colName,id);
+          const auditRef=requiredDeleteAuditRef(colName,id);
           await runTransaction(db,async tx=>{
             const previous=await tx.get(ref);
             if(!previous.exists())throw new Error('Registro ja removido. Atualize a lista.');
+            let occupancyRef=null;
+            let occupancy=null;
+            if(colName==='agendamentos'){
+              occupancyRef=tenantDoc('ocupacao',id);
+              occupancy=await tx.get(occupancyRef);
+            }
             tx.delete(ref);
-            if(colName==='agendamentos')tx.delete(tenantDoc('ocupacao',id));
-            tx.set(requiredAuditRef(),auditEntry('excluir',colName,id,previous.data(),null));
+            if(occupancy?.exists())tx.delete(occupancyRef);
+            tx.set(auditRef,auditEntry('excluir',colName,id,previous.data(),null));
           });
+          const proof=document.getElementById('audit-self-test-result');
+          if(proof)proof.textContent=`Exclusao confirmada no banco, com registro de auditoria ${auditRef.id}. Empresa: ${tenantId}. UID: ${auth.currentUser?.uid||"?"}. Versao: ${AUDIT_APP_VERSION}. Informe esse codigo ao administrador para conferir.`;
         }else{
           state[colName]=state[colName].filter(item=>item.id!==id);saveDemoCollection(colName,state[colName]);
         }
-      }catch(error){console.error('Falha ao excluir registro:',error);showToast('Nao foi possivel excluir: '+error.message,'error');throw error;}
+      }catch(error){
+        console.error('Falha ao excluir registro:',error);
+        const cause=String(error?.code||'');
+        const explanation=cause.includes('permission-denied')
+          ? 'Exclusao bloqueada: verifique sua permissao e o registro obrigatorio de auditoria. Atualize o aplicativo e tente novamente.'
+          : 'Nao foi possivel excluir: '+error.message;
+        showToast(explanation,'error');
+        throw error;
+      }
     }
 
     function attachFirestoreListeners() {
@@ -4081,6 +4244,7 @@
           if (colName === 'usuarios') {
             state.usuariosLoaded = true;
             resolveCurrentUserPermissions();
+            auditPopulateDeepUsers();
           }
           renderAll();
         }, (err) => {
@@ -7618,14 +7782,10 @@
                 continue;
               }
               if (!useDemoMode && db) {
-                if (colKey === 'agendamentos') {
-                  const batch = writeBatch(db);
-                  batch.delete(tenantDoc('agendamentos', curItem.id));
-                  batch.delete(tenantDoc('ocupacao', curItem.id));
-                  await batch.commit();
-                } else {
-                  await deleteDoc(tenantDoc(colKey, curItem.id));
+                if(colKey==='usuarios'){
+                  throw new Error('A substituicao de usuarios por backup esta bloqueada. Use Mesclar e Atualizar, ou ajuste os acessos no modulo Usuarios.');
                 }
+                await dbDelete(colKey,curItem.id);
               }
             }
             if (useDemoMode) {
@@ -7921,7 +8081,7 @@
       alert('Instalar Lava Jet Car\n\n'+msg);
     };
     if(TENANT_SLUG_RE.test(tenantId) && 'serviceWorker' in navigator){
-      window.addEventListener('load',()=>navigator.serviceWorker.register(`/c/${encodeURIComponent(tenantId)}/sw.js`,{scope:`/c/${encodeURIComponent(tenantId)}/`}).catch(err=>console.warn('Instalacao opcional indisponivel:',err)));
+      window.addEventListener('load',()=>navigator.serviceWorker.register(`/c/${encodeURIComponent(tenantId)}/sw.js`,{scope:`/c/${encodeURIComponent(tenantId)}/`,updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(err=>console.warn('Instalacao opcional indisponivel:',err)));
     }
 
     // =========================================================================
