@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="lavajet-audit-build" content="v4.0-20261226">
+  <meta name="lavajet-audit-build" content="v5.0-20261226">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lava Jet Car | Gestão de Lava Jato & Estética Automotiva</title>
   <meta name="theme-color" content="#0d111a" />
@@ -833,13 +833,6 @@
         <button type="button" onclick="installTenantApp()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 text-xs font-semibold">
           <i data-lucide="download" class="w-4 h-4"></i> Instalar aplicativo
         </button>
-        <div class="rounded-xl border border-graphite-700 bg-graphite-850/70 p-2.5 space-y-2">
-          <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-semibold text-slate-300">Diagnóstico de auditoria</span><span class="text-[10px] text-cyan-300 font-mono">v4.0</span></div>
-          <button type="button" id="audit-self-test-btn" onclick="testTenantAudit()" class="w-full flex items-center justify-center gap-2 rounded-lg px-3 py-2 border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 text-xs font-bold hover:bg-cyan-500/20">
-            <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> Testar minha auditoria
-          </button>
-          <p id="audit-self-test-result" class="text-[10px] text-slate-400 leading-relaxed" aria-live="polite">Teste de registro; não altera cadastros.</p>
-        </div>
         <button id="logout-btn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-graphite-850 hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 border border-graphite-800 hover:border-rose-500/30 text-xs font-semibold transition cursor-pointer">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
           <span>Sair do Sistema</span>
@@ -2090,8 +2083,8 @@
             <div class="rounded-xl border border-cyan-500/30 bg-slate-950/60 p-4 space-y-3">
               <div class="flex items-start gap-2">
                 <i data-lucide="search-check" class="w-5 h-5 text-cyan-300 shrink-0 mt-0.5"></i>
-                <div><h4 class="text-sm font-extrabold text-white">Conferir as atividades de um funcionário no banco</h4>
-                <p class="text-xs text-slate-300 mt-1">Esta consulta procura diretamente pelo cadastro do funcionário. Não depende apenas das 100 atividades recentes. Use para conferir exclusões feitas por Moisés ou por outro membro da equipe.</p></div>
+                <div><h4 class="text-sm font-extrabold text-white">Consultar histórico por funcionário</h4>
+                <p class="text-xs text-slate-300 mt-1">Consulte as atividades anteriores de qualquer pessoa da equipe, mesmo que não apareçam entre as mais recentes.</p></div>
               </div>
               <div class="flex flex-col sm:flex-row gap-2 sm:items-end">
                 <label class="flex-1 text-xs font-semibold text-slate-300">Funcionário da empresa
@@ -2099,25 +2092,14 @@
                 </label>
                 <button type="button" id="audit-deep-search-btn" onclick="auditFindEmployee()" class="rounded-xl bg-cyan-500 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-400">Buscar ações desse funcionário</button>
               </div>
-              <p id="audit-deep-result" class="text-xs text-cyan-100" aria-live="polite">Escolha Moisés ou qualquer funcionário cadastrado para consultar os eventos gravados no servidor.</p>
-              <div class="border-t border-slate-700 pt-3 space-y-2">
-                <label class="block text-xs text-slate-300 font-semibold">Conferir um evento pelo código informado no teste do funcionário
-                  <input id="audit-event-code" class="empresa-field w-full mt-1" placeholder="Cole aqui o código de auditoria" autocomplete="off" />
-                </label>
-                <button type="button" onclick="auditCheckEventCode()" class="rounded-lg border border-cyan-500/50 px-3 py-2 text-xs font-bold text-cyan-200">Localizar evento pelo código</button>
-                <p id="audit-event-check-result" class="text-xs text-slate-300" aria-live="polite"></p>
-              </div>
+              <p id="audit-deep-result" class="text-xs text-cyan-100" aria-live="polite">Selecione um funcionário para consultar o histórico dele.</p>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2"><p id="audit-summary" class="text-xs text-slate-400" aria-live="polite">Consultando as atividades de todos os usuários da empresa...</p><button type="button" onclick="auditResetFilters()" class="text-xs font-semibold text-cyan-300 hover:underline">Mostrar todos os usuários e ações</button></div>
-            <div class="rounded-xl border border-amber-600/30 bg-amber-950/15 p-3 text-xs text-amber-100 space-y-1">
-              <p class="font-bold">Não aparece a exclusão de um funcionário?</p>
-              <p>Peça para ele abrir o sistema e tocar em <strong>Testar minha auditoria</strong>, abaixo do perfil. O teste aparecerá aqui com o nome dele e a empresa. Se não aparecer, confira a conta, a empresa e se ambos estão usando a versão <strong>v4.0</strong>. A exclusão de um funcionário será bloqueada no banco caso não venha acompanhada do registro correspondente de auditoria.</p>
-            </div>
             <div id="audit-list-body" class="space-y-3" aria-live="polite">
               <p class="text-sm text-slate-400 text-center py-8">Abra o histórico para consultar as atividades.</p>
             </div>
             <div class="text-center"><button id="audit-older-btn" type="button" onclick="loadMoreTenantAudit()" class="hidden rounded-xl border border-graphite-700 bg-graphite-850 px-5 py-2.5 text-sm font-semibold text-cyan-300 hover:bg-graphite-800">Carregar registros mais antigos</button></div>
-            <p class="text-xs text-amber-200/90 border-t border-graphite-800 pt-3">Versão de auditoria: v4.0 — verificações por funcionário e exclusões vinculadas (26/12/2026). Este histórico registra as ações realizadas pelas telas do sistema a partir da implantação da auditoria. Importações antigas, agendamentos feitos por visitantes e mudanças diretas no banco podem não aparecer. Para auditoria inviolável é necessária uma rotina em servidor confiável.</p>
+            <p class="text-xs text-amber-200/90 border-t border-graphite-800 pt-3">Versão de auditoria: v5.0 — verificações por funcionário e exclusões vinculadas (26/12/2026). Este histórico registra as ações realizadas pelas telas do sistema a partir da implantação da auditoria. Importações antigas, agendamentos feitos por visitantes e mudanças diretas no banco podem não aparecer. Para auditoria inviolável é necessária uma rotina em servidor confiável.</p>
           </div>
           <div id="audit-detail-box" class="hidden rounded-2xl border border-cyan-500/30 bg-graphite-900 p-5 sm:p-6 space-y-4" tabindex="-1">
             <div class="flex justify-between gap-3 items-start">
@@ -2888,6 +2870,15 @@
       }
     }
 
+    // Cliente visitante: instancia independente, sem login persistente da equipe.
+    let publicBookingFirestore=null;
+    function getPublicBookingFirestore(){
+      if(!publicBookingFirestore){
+        const bookingApp=initializeApp(firebaseConfig,'LavaJetCarPublicBookingUnauthenticated');
+        publicBookingFirestore=getFirestore(bookingApp);
+      }
+      return publicBookingFirestore;
+    }
     // =========================================================================
     // SCHEMA DE MÓDULOS E ABAS (MATRIZ DE CONTROLE DE PERMISSÕES)
     // =========================================================================
@@ -3403,9 +3394,13 @@
         button.classList.add('opacity-60');
         try {
           if (!useDemoMode && db) {
+            const brandRef=doc(db,...EMPRESA_FIRESTORE_REF());
+            const beforeBrand=await getDoc(brandRef);
+            const auditRef=requiredAuditRef();
+            const business=auditedBusinessFields(payload,auditRef);
             const batch=writeBatch(db);
-            batch.set(doc(db,...EMPRESA_FIRESTORE_REF()),payload);
-            batch.set(requiredAuditRef(),auditEntry('alterar','configEmpresa','geral',state.configEmpresa,payload));
+            batch.set(brandRef,business);
+            batch.set(auditRef,auditEntry(auditActionFromExisting(beforeBrand),'configEmpresa','geral',beforeBrand.exists()?beforeBrand.data():null,business));
             await batch.commit();
           }
           state.configEmpresa = sanitizeEmpresaConfig(payload);
@@ -3712,6 +3707,13 @@
       if(!auditAllowed()) throw new Error('O registro de auditoria da equipe esta indisponivel. Atualize a pagina e tente novamente.');
       return newAuditRef();
     }
+    // O ID do evento e salvo no documento alterado, permitindo ao Firestore Rules
+    // comprovar que cadastro/edicao e auditoria fazem parte da MESMA transacao.
+    function auditedBusinessFields(fields, auditRef){
+      if(!auditRef || !auditRef.id)throw new Error('Evento de auditoria obrigatorio nao inicializado.');
+      return {...fields,_auditId:auditRef.id};
+    }
+    function auditActionFromExisting(snapshot){return snapshot?.exists?.()?'alterar':'criar';}
     function requiredDeleteAuditRef(colName,documentId){
       if(!auditAllowed()) throw new Error('O registro de auditoria nao esta disponivel para confirmar esta exclusao.');
       // O identificador previsivel permite a validacao obrigatoria no Firestore Rules.
@@ -3719,7 +3721,7 @@
     }
     // Teste de gravacao auditavel para todos os membros autenticados.
     // Nao concede leitura dos logs aos colaboradores e nao altera dados comerciais.
-    const AUDIT_APP_VERSION='v4.0-20261226';
+    const AUDIT_APP_VERSION='v5.0-20261226';
     window.testTenantAudit=async function(){
       const btn=document.getElementById('audit-self-test-btn');
       const result=document.getElementById('audit-self-test-result');
@@ -3778,7 +3780,7 @@
       despesas:'Financeiro / Despesas',usuarios:'Usuários e permissões',
       agendamentos:'Agendamento',configEmpresa:'Dados da empresa',
       configAgendamento:'Horários do agendamento',backup:'Restauração de backup',
-      diagnostico:'Teste de auditoria'
+      diagnostico:'Teste de auditoria',saas_chamados:'Chamados ao suporte'
     };
     const AUDIT_FIELD_LABELS={
       cliente:'Cliente',clienteNome:'Cliente',nome:'Nome',email:'E-mail',telefone:'Telefone / WhatsApp',
@@ -3800,7 +3802,7 @@
       logoData:'Logotipo da empresa',origem:'Origem do registro',tempoMedio:'Tempo médio',
       horarioInicio:'Hora de início',horarioFim:'Hora de término'
     };
-    const AUDIT_HIDDEN_FIELDS=new Set(['id','uid','createdAt','criadoEm','updatedAt','atualizadoEm','registroMes','month','lastId']);
+    const AUDIT_HIDDEN_FIELDS=new Set(['id','uid','_auditId','createdAt','criadoEm','updatedAt','atualizadoEm','registroMes','month','lastId']);
     function auditCollectionLabel(collectionName){return AUDIT_COLLECTION_LABELS[collectionName]||'Outra área do sistema';}
     function auditActor(row){
       const member=state.usuarios.find(u=>u.uid===row.uid||u.id===row.uid);
@@ -4151,9 +4153,11 @@
         const current=c.exists()?Number(c.data().count||0):0;
         const max=Number(state.tenantMeta?.limites?.lavagensMes||0);
         if(max>0&&current>=max)throw new Error('Limite mensal do plano atingido. Solicite ampliação ao suporte.');
-        tx.set(newRef,{...payload,registroMes:month,createdAt:new Date().toISOString()});
+        const auditRef=requiredAuditRef();
+        const business=auditedBusinessFields({...payload,registroMes:month,createdAt:new Date().toISOString()},auditRef);
+        tx.set(newRef,business);
         tx.set(counterRef,{count:current+1,lastId:newRef.id,month,updatedAt:serverTimestamp()});
-        tx.set(requiredAuditRef(),auditEntry('criar','lavagens',newRef.id,null,{...payload,registroMes:month}));
+        tx.set(auditRef,auditEntry('criar','lavagens',newRef.id,null,business));
       },{maxAttempts:5});
     }
     // CAMADA DE PERSISTÊNCIA UNIFICADA (FIRESTORE OU DEMO LOCAL)
@@ -4162,12 +4166,24 @@
       try{
         if(!useDemoMode&&db){
           if(colName==='lavagens'&&!customDocId){await createQuotaBoundWash(payload);return;}
-          const ref=customDocId?tenantDoc(colName,customDocId):doc(tenantCollection(colName));
-          const fields={...payload,createdAt:new Date().toISOString()};
-          const batch=writeBatch(db);
-          batch.set(ref,fields);
-          if(colName==='agendamentos')batch.set(tenantDoc('ocupacao',ref.id),{data:payload.data,horario:payload.horario,status:payload.status,createdAt:fields.createdAt});
-          batch.set(requiredAuditRef(),auditEntry('criar',colName,ref.id,null,fields));
+          const anonymousBooking=state.isPublicBookingMode && colName==='agendamentos';
+          const writeDb=anonymousBooking?getPublicBookingFirestore():db;
+          const ref=anonymousBooking
+            ? (customDocId?doc(writeDb,TENANT_ROOT,tenantId,colName,customDocId):doc(collection(writeDb,TENANT_ROOT,tenantId,colName)))
+            : (customDocId?tenantDoc(colName,customDocId):doc(tenantCollection(colName)));
+          const rawFields={...payload,createdAt:new Date().toISOString()};
+          const batch=writeBatch(writeDb);
+          if(anonymousBooking){
+            // Visitante sem login: validacao estrita de agendamento publico, sem log interno.
+            batch.set(ref,rawFields);
+            batch.set(doc(writeDb,TENANT_ROOT,tenantId,'ocupacao',ref.id),{data:payload.data,horario:payload.horario,status:payload.status,createdAt:rawFields.createdAt});
+          }else{
+            const auditRef=requiredAuditRef();
+            const fields=auditedBusinessFields(rawFields,auditRef);
+            batch.set(ref,fields);
+            if(colName==='agendamentos')batch.set(tenantDoc('ocupacao',ref.id),{data:payload.data,horario:payload.horario,status:payload.status,createdAt:fields.createdAt,_auditId:auditRef.id});
+            batch.set(auditRef,auditEntry('criar',colName,ref.id,null,fields));
+          }
           await batch.commit();
         }else{
           const item={id:customDocId||`${colName}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,...payload};
@@ -4183,12 +4199,14 @@
             const previous=await tx.get(ref);
             if(!previous.exists())throw new Error('Registro nao encontrado. Atualize a tela.');
             const old=previous.data();
-            tx.update(ref,payload);
+            const auditRef=requiredAuditRef();
+            const business=auditedBusinessFields(payload,auditRef);
+            tx.update(ref,business);
             if(colName==='agendamentos'){
-              const data={...old,...payload};
-              tx.set(tenantDoc('ocupacao',id),{data:data.data,horario:data.horario,status:data.status||'Agendado'},{merge:true});
+              const data={...old,...business};
+              tx.set(tenantDoc('ocupacao',id),{data:data.data,horario:data.horario,status:data.status||'Agendado',_auditId:auditRef.id},{merge:true});
             }
-            tx.set(requiredAuditRef(),auditEntry('alterar',colName,id,old,{...old,...payload}));
+            tx.set(auditRef,auditEntry('alterar',colName,id,old,{...old,...business}));
           });
         }else{
           const idx=state[colName].findIndex(item=>item.id===id);
@@ -4218,8 +4236,8 @@
             if(occupancy?.exists())tx.delete(occupancyRef);
             tx.set(auditRef,auditEntry('excluir',colName,id,previous.data(),null));
           });
-          const proof=document.getElementById('audit-self-test-result');
-          if(proof)proof.textContent=`Exclusao confirmada no banco, com registro de auditoria ${auditRef.id}. Empresa: ${tenantId}. UID: ${auth.currentUser?.uid||"?"}. Versao: ${AUDIT_APP_VERSION}. Informe esse codigo ao administrador para conferir.`;
+          // Audit event is immutable and visible to the owner in the Audit tab.
+
         }else{
           state[colName]=state[colName].filter(item=>item.id!==id);saveDemoCollection(colName,state[colName]);
         }
@@ -4878,8 +4896,10 @@
         if (!useDemoMode && db) {
           const batch = writeBatch(db);
           const oldUser=state.usuarios.find(u=>u.id===editId)||{};
-          batch.update(tenantDoc('usuarios', editId), { nome, email, perfil, ativo, permissions, deletePermissions });
-          batch.set(requiredAuditRef(),auditEntry('alterar','usuarios',editId,oldUser,{...oldUser,nome,email,perfil,ativo,permissions,deletePermissions}));
+          const auditRef=requiredAuditRef();
+          const business=auditedBusinessFields({ nome, email, perfil, ativo, permissions, deletePermissions },auditRef);
+          batch.update(tenantDoc('usuarios', editId), business);
+          batch.set(auditRef,auditEntry('alterar','usuarios',editId,oldUser,{...oldUser,...business}));
           batch.update(doc(db, 'saas_membros', editId), { ativo, nome, email });
           await batch.commit();
         } else {
@@ -4928,10 +4948,12 @@
           const counter=await tx.get(counterRef);
           const current=counter.exists()?Number(counter.data().count||0):1;
           if(maxUsuarios>0&&current>=maxUsuarios)throw new Error('Limite de usuários atingido.');
+          const auditRef=requiredAuditRef();
+          const business=auditedBusinessFields({uid:createdUid,nome,email,perfil,ativo,permissions,deletePermissions,createdAt:new Date().toISOString()},auditRef);
           tx.set(doc(db,'saas_membros',createdUid),{tenantId,role:'staff',ativo,nome,email,criadoEm:new Date().toISOString()});
-          tx.set(tenantDoc('usuarios',createdUid),{uid:createdUid,nome,email,perfil,ativo,permissions,deletePermissions,createdAt:new Date().toISOString()});
+          tx.set(tenantDoc('usuarios',createdUid),business);
           tx.set(counterRef,{count:current+1,lastId:createdUid,updatedAt:serverTimestamp()});
-          tx.set(requiredAuditRef(),auditEntry('criar','usuarios',createdUid,null,{nome,email,perfil,ativo,permissions,deletePermissions}));
+          tx.set(auditRef,auditEntry('criar','usuarios',createdUid,null,business));
         },{maxAttempts:5}); }
         catch(err){ console.error('Falha ao vincular perfil; conta do Auth pode ter sido criada sem perfil.',err);showToast('Não foi possível vincular o usuário: '+err.message+'; procure o suporte para eliminar o login não vinculado de autenticacao.','error');return; }
       } else {
@@ -4990,8 +5012,10 @@
       const nextState = usr.ativo === false ? true : false;
       if (!useDemoMode && db) {
         const batch = writeBatch(db);
-        batch.update(tenantDoc('usuarios', id), { ativo: nextState });
-        batch.set(requiredAuditRef(),auditEntry('alterar','usuarios',id,usr,{...usr,ativo:nextState}));
+        const auditRef=requiredAuditRef();
+        const business=auditedBusinessFields({ ativo: nextState },auditRef);
+        batch.update(tenantDoc('usuarios', id), business);
+        batch.set(auditRef,auditEntry('alterar','usuarios',id,usr,{...usr,...business}));
         batch.update(doc(db, 'saas_membros', id), { ativo: nextState });
         await batch.commit();
       } else {
@@ -5015,8 +5039,10 @@
       if (!ok) return;
       if (!useDemoMode && db) {
         const batch = writeBatch(db);
-        batch.update(tenantDoc('usuarios', id), { ativo: false });
-        batch.set(requiredAuditRef(),auditEntry('revogar','usuarios',id,usr,{...usr,ativo:false}));
+        const auditRef=requiredAuditRef();
+        const business=auditedBusinessFields({ ativo: false },auditRef);
+        batch.update(tenantDoc('usuarios', id), business);
+        batch.set(auditRef,auditEntry('revogar','usuarios',id,usr,{...usr,...business}));
         batch.update(doc(db, 'saas_membros', id), { ativo: false });
         await batch.commit();
       } else {
@@ -7226,9 +7252,13 @@
       const previousBookingConfig={...state.configAgendamento};
 
       if (!useDemoMode && db) {
+        const configRef=tenantDoc('configAgendamento','geral');
+        const beforeConfig=await getDoc(configRef);
+        const auditRef=requiredAuditRef();
+        const business=auditedBusinessFields(newCfg,auditRef);
         const batch=writeBatch(db);
-        batch.set(tenantDoc('configAgendamento','geral'),newCfg);
-        batch.set(requiredAuditRef(),auditEntry('alterar','configAgendamento','geral',previousBookingConfig,newCfg));
+        batch.set(configRef,business);
+        batch.set(auditRef,auditEntry(auditActionFromExisting(beforeConfig),'configAgendamento','geral',beforeConfig.exists()?beforeConfig.data():null,business));
         await batch.commit();
       } else {
         localStorage.setItem(tenantStorageKey('configAgendamento'), JSON.stringify(newCfg));
@@ -7750,7 +7780,16 @@
             const info = pendingRestorePayload.data.configEmpresa;
             if (info && typeof info === 'object') {
               const restoredConfig = sanitizeEmpresaConfig(info);
-              if (!useDemoMode && db) await setDoc(doc(db, ...EMPRESA_FIRESTORE_REF()), restoredConfig);
+              if (!useDemoMode && db) {
+                const confRef=doc(db,...EMPRESA_FIRESTORE_REF());
+                const prior=await getDoc(confRef);
+                const auditRef=requiredAuditRef();
+                const stored=auditedBusinessFields(restoredConfig,auditRef);
+                const b=writeBatch(db);
+                b.set(confRef,stored);
+                b.set(auditRef,auditEntry(auditActionFromExisting(prior),'configEmpresa','geral',prior.exists()?prior.data():null,stored));
+                await b.commit();
+              }
               state.configEmpresa = restoredConfig;
               try { localStorage.setItem(empresaStorageKey(), JSON.stringify(restoredConfig)); } catch (_) {}
               setEmpresaFormDirty(false);
@@ -7763,7 +7802,14 @@
             const cfgData = pendingRestorePayload.data.configAgendamento;
             if (cfgData && typeof cfgData === 'object') {
               if (!useDemoMode && db) {
-                await setDoc(tenantDoc('configAgendamento', 'geral'), cfgData, { merge: true });
+                const confRef=tenantDoc('configAgendamento','geral');
+                const prior=await getDoc(confRef);
+                const auditRef=requiredAuditRef();
+                const stored=auditedBusinessFields(cfgData,auditRef);
+                const b=writeBatch(db);
+                b.set(confRef,stored,{merge:true});
+                b.set(auditRef,auditEntry(auditActionFromExisting(prior),'configAgendamento','geral',prior.exists()?prior.data():null,prior.exists()?{...prior.data(),...stored}:stored));
+                await b.commit();
               } else {
                 state.configAgendamento = { ...state.configAgendamento, ...cfgData };
                 localStorage.setItem(tenantStorageKey('configAgendamento'), JSON.stringify(state.configAgendamento));
@@ -7803,20 +7849,14 @@
             }
             const docId = id || `${colKey}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
             if (!useDemoMode && db) {
-              if (colKey === 'agendamentos') {
-                const batch = writeBatch(db);
-                batch.set(tenantDoc('agendamentos', docId), fields, { merge: true });
-                batch.set(tenantDoc('ocupacao', docId), {
-                  data: fields.data, horario: fields.horario, status: fields.status || 'Agendado'
-                }, { merge: true });
-                await batch.commit();
-              } else if (colKey === 'lavagens') {
-                const already=state.lavagens.some(w=>w.id===docId);
-                if (already) await setDoc(tenantDoc('lavagens',docId),fields,{merge:true});
-                else throw new Error('Para evitar ultrapassar cotas, a importação de novas lavagens históricas exige migração supervisionada pelo administrador SaaS. Outros módulos podem ser restaurados normalmente.');
-              } else {
-                await setDoc(tenantDoc(colKey, docId), fields, { merge: true });
+              // Nao reutilize marcadores de auditoria gravados no backup.
+              delete fields._auditId;
+              const remote=await getDoc(tenantDoc(colKey,docId));
+              if (colKey==='lavagens' && !remote.exists()) {
+                throw new Error('Lavagens novas importadas exigem migracao de cotas supervisionada pelo Master; os registros existentes podem ser atualizados.');
               }
+              if (remote.exists()) await dbUpdate(colKey,docId,fields);
+              else await dbCreate(colKey,fields,docId);
             } else {
               const idx = state[colKey].findIndex(x => x.id === docId);
               if (idx !== -1) {
@@ -8053,13 +8093,18 @@
       const descricao = document.getElementById('ticket-descricao').value.trim();
       if (assunto.length < 3 || descricao.length < 10) { showToast('Preencha assunto e descrição com detalhes.', 'warning'); return; }
       try {
-        await addDoc(collection(db, 'saas_chamados'), {
-          tenantId, criadoPor: auth.currentUser.uid, clienteNome: getEmpresaNome(),
+        const ticketRef=doc(collection(db,'saas_chamados'));
+        const data={tenantId, criadoPor: auth.currentUser.uid, clienteNome: getEmpresaNome(),
           email: auth.currentUser.email || '', assunto, descricao,
           categoria: document.getElementById('ticket-categoria').value,
           prioridade: document.getElementById('ticket-prioridade').value,
-          status: 'aberto', resposta: '', criadoEm: new Date().toISOString(), atualizadoEm: new Date().toISOString()
-        });
+          status:'aberto', resposta:'', criadoEm:new Date().toISOString(), atualizadoEm:new Date().toISOString()};
+        const auditRef=tenantDoc('auditoria','criar_saas_chamados_'+ticketRef.id);
+        const batch=writeBatch(db);
+        batch.set(ticketRef,data);
+        batch.set(auditRef,auditEntry('criar','saas_chamados',ticketRef.id,null,
+          {assunto:data.assunto,categoria:data.categoria,prioridade:data.prioridade,status:data.status}));
+        await batch.commit();
         e.target.reset();
         showToast('Chamado enviado para a equipe de suporte.', 'success');
       } catch(err) { console.error(err); showToast('Erro ao enviar chamado: ' + err.message, 'error'); }
