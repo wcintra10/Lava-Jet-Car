@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lava Jet Car | Gestão de Lava Jato & Estética Automotiva</title>
   <meta name="theme-color" content="#0d111a" />
-  <link id="tenant-pwa-manifest" rel="manifest" href="/static/manifest.webmanifest" />
+  <link id="tenant-pwa-manifest" rel="manifest" href="/c/empresa/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/static/icon-192.png" />
   <script>
   (function(){
@@ -20,36 +20,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            graphite: {
-              950: '#070a11',
-              900: '#0d111a',
-              850: '#131926',
-              800: '#192233',
-              700: '#243047',
-            },
-            electric: {
-              400: '#22d3ee',
-              500: '#06b6d4',
-              600: '#0891b2',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <!-- CSS gerado na publicação: sem Tailwind Play CDN em produção -->
+  <link rel="stylesheet" href="/static/app.css">
 
+  <script async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -493,6 +467,8 @@
           </button>
         </div>
       </form>
+      <button id="btn-reset-password" type="button" class="mt-3 text-sm text-cyan-300 hover:text-white underline underline-offset-4">Esqueci minha senha / Recuperar acesso</button>
+      <p class="text-xs text-slate-400 mt-1">Se o e-mail estiver cadastrado, enviaremos as instruções de recuperação.</p>
     </div>
   </section>
 
@@ -687,6 +663,7 @@
             </div>
           </div>
 
+          <div class="space-y-2"><div id="public-turnstile" aria-label="Verificação anti-robôs"></div><p class="text-[11px] text-slate-400">A verificação protege os horários contra reservas automáticas e duplicadas.</p></div>
           <button type="submit" id="pub-submit-btn" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-cyan-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
             <i data-lucide="calendar-check" class="w-5 h-5"></i>
             <span>Confirmar Agendamento Online</span>
@@ -2777,6 +2754,7 @@
     import { 
       getAuth, 
       signInWithEmailAndPassword, 
+      sendPasswordResetEmail,
       createUserWithEmailAndPassword, 
       onAuthStateChanged, 
       signOut 
@@ -4162,6 +4140,28 @@
     }
     // CAMADA DE PERSISTÊNCIA UNIFICADA (FIRESTORE OU DEMO LOCAL)
     // =========================================================================
+    const slotKey=(data,horario)=>`${data}_${String(horario).replace(':','-')}`;
+    const bookingSlotRef=(data,horario)=>tenantDoc('reservasHorario',slotKey(data,horario));
+    const activeBookingStatus=status=>status!=='Cancelado';
+    function slotCounterUpdate(tx,ref,snapshot,data,horario,nextCount,bookingId){
+      const max=Math.max(1,Math.min(10,Number(state.configAgendamento?.vagasPorHorario||1)));
+      if(nextCount<0||nextCount>max)throw new Error('Horário sem vagas disponíveis. Atualize a agenda.');
+      tx.set(ref,{data,horario,count:nextCount,lastBookingId:bookingId,updatedAt:new Date().toISOString()});
+    }
+    async function createAuditedAdminBooking(colName,ref,payload){
+      const auditRef=requiredAuditRef();
+      const fields=auditedBusinessFields({...payload,slotKey:slotKey(payload.data,payload.horario),createdAt:new Date().toISOString()},auditRef);
+      const slotRef=bookingSlotRef(payload.data,payload.horario);
+      await runTransaction(db,async tx=>{
+        const slotSnap=await tx.get(slotRef);
+        const count=Number(slotSnap.exists()?slotSnap.data().count:0);
+        if(activeBookingStatus(fields.status)&&count>=Math.max(1,Math.min(10,Number(state.configAgendamento?.vagasPorHorario||1))))throw Error('Horário lotado');
+        tx.set(ref,fields);
+        tx.set(tenantDoc('ocupacao',ref.id),{data:payload.data,horario:payload.horario,status:payload.status,createdAt:fields.createdAt,_auditId:auditRef.id});
+        if(activeBookingStatus(fields.status))slotCounterUpdate(tx,slotRef,slotSnap,payload.data,payload.horario,count+1,ref.id);
+        tx.set(auditRef,auditEntry('criar',colName,ref.id,null,fields));
+      });
+    }
     async function dbCreate(colName,payload,customDocId=null){
       try{
         if(!useDemoMode&&db){
@@ -4174,9 +4174,10 @@
           const rawFields={...payload,createdAt:new Date().toISOString()};
           const batch=writeBatch(writeDb);
           if(anonymousBooking){
-            // Visitante sem login: validacao estrita de agendamento publico, sem log interno.
-            batch.set(ref,rawFields);
-            batch.set(doc(writeDb,TENANT_ROOT,tenantId,'ocupacao',ref.id),{data:payload.data,horario:payload.horario,status:payload.status,createdAt:rawFields.createdAt});
+            throw new Error('Agendamento público deve ser confirmado pelo servidor seguro.');
+          }else if(colName==='agendamentos'){
+            await createAuditedAdminBooking(colName,ref,payload);
+            return;
           }else{
             const auditRef=requiredAuditRef();
             const fields=auditedBusinessFields(rawFields,auditRef);
@@ -4200,11 +4201,23 @@
             if(!previous.exists())throw new Error('Registro nao encontrado. Atualize a tela.');
             const old=previous.data();
             const auditRef=requiredAuditRef();
+            let oldSlotSnap=null,newSlotSnap=null,oldSlotRef=null,newSlotRef=null;
+            if(colName==='agendamentos'){
+              oldSlotRef=bookingSlotRef(old.data,old.horario);
+              const next={...old,...payload};
+              newSlotRef=bookingSlotRef(next.data,next.horario);
+              oldSlotSnap=await tx.get(oldSlotRef);
+              newSlotSnap=slotKey(old.data,old.horario)===slotKey(next.data,next.horario)?oldSlotSnap:await tx.get(newSlotRef);
+            }
             const business=auditedBusinessFields(payload,auditRef);
             tx.update(ref,business);
             if(colName==='agendamentos'){
               const data={...old,...business};
               tx.set(tenantDoc('ocupacao',id),{data:data.data,horario:data.horario,status:data.status||'Agendado',_auditId:auditRef.id},{merge:true});
+              const oldActive=activeBookingStatus(old.status),newActive=activeBookingStatus(data.status);
+              const moved=slotKey(old.data,old.horario)!==slotKey(data.data,data.horario);
+              if(oldActive && (moved||!newActive))slotCounterUpdate(tx,oldSlotRef,oldSlotSnap,old.data,old.horario,Math.max(0,Number(oldSlotSnap.exists()?oldSlotSnap.data().count:0)-1),id);
+              if(newActive && (moved||!oldActive))slotCounterUpdate(tx,newSlotRef,newSlotSnap,data.data,data.horario,Number(newSlotSnap.exists()?newSlotSnap.data().count:0)+1,id);
             }
             tx.set(auditRef,auditEntry('alterar',colName,id,old,{...old,...business}));
           });
@@ -4226,14 +4239,16 @@
           await runTransaction(db,async tx=>{
             const previous=await tx.get(ref);
             if(!previous.exists())throw new Error('Registro ja removido. Atualize a lista.');
-            let occupancyRef=null;
-            let occupancy=null;
+            let occupancyRef=null,occupancy=null,counterRef=null,counterSnap=null;
             if(colName==='agendamentos'){
               occupancyRef=tenantDoc('ocupacao',id);
               occupancy=await tx.get(occupancyRef);
+              counterRef=bookingSlotRef(previous.data().data,previous.data().horario);
+              counterSnap=await tx.get(counterRef);
             }
             tx.delete(ref);
             if(occupancy?.exists())tx.delete(occupancyRef);
+            if(counterRef && activeBookingStatus(previous.data().status))slotCounterUpdate(tx,counterRef,counterSnap,previous.data().data,previous.data().horario,Math.max(0,Number(counterSnap.exists()?counterSnap.data().count:0)-1),id);
             tx.set(auditRef,auditEntry('excluir',colName,id,previous.data(),null));
           });
           // Audit event is immutable and visible to the owner in the Audit tab.
@@ -4252,42 +4267,102 @@
       }
     }
 
+    function collectionReadAllowed(collectionName){
+      if(isCurrentUserMasterAdmin())return true;
+      const has=(moduleName)=>hasModulePermission(moduleName);
+      const mods={
+        lavagens:['pdv','financeiro','clientes','equipe'],
+        servicos:['servicos','pdv','agendamentos'],
+        estoque:['estoque'],
+        funcionarios:['equipe','pdv'],
+        lancamentosEquipe:['equipe','financeiro'],
+        despesas:['financeiro'],
+        agendamentos:['agendamentos'],
+        usuarios:[]
+      };
+      return (mods[collectionName]||[]).some(has);
+    }
+    let listenerPermissionsSignature='';
     function attachFirestoreListeners() {
       detachFirestoreListeners();
-      const collections = ['lavagens', 'servicos', 'estoque', 'funcionarios', 'lancamentosEquipe', 'despesas', 'usuarios', 'agendamentos'];
-      collections.forEach(colName => {
-        const q = query(tenantCollection(colName));
-        const unsub = onSnapshot(q, (snapshot) => {
-          state[colName] = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-          if (colName === 'usuarios') {
-            state.usuariosLoaded = true;
-            resolveCurrentUserPermissions();
-            auditPopulateDeepUsers();
-          }
+      listenerPermissionsSignature=JSON.stringify({role:state.tenantRole,permissions:state.currentUser.permissions});
+      const collections=['lavagens','servicos','estoque','funcionarios','lancamentosEquipe','despesas','agendamentos'];
+      for(const colName of collections){
+        if(!collectionReadAllowed(colName)){state[colName]=[];continue;}
+        // Em dispositivos móveis, todas as coleções deixam de ficar ativas sem necessidade;
+        // dados operacionais continuam carregados apenas em módulos autorizados.
+        const unsub=onSnapshot(query(tenantCollection(colName)),snapshot=>{
+          state[colName]=snapshot.docs.map(d=>({id:d.id,...d.data()}));
           renderAll();
-        }, (err) => {
-          console.error(`Erro listener ${colName}:`, err);
-          showToast(`Não foi possível sincronizar ${colName}. Contate o suporte.`, 'error');
-        });
+        },err=>{console.warn('Sincronização '+colName+':',err?.code);showToast('Não foi possível sincronizar '+colName+'.','warning');});
         unsubscribers.push(unsub);
-      });
-
-      const cfgRef = tenantDoc('configAgendamento', 'geral');
-      const unsubCfg = onSnapshot(cfgRef, (docSnap) => {
-        if (docSnap.exists()) {
-          state.configAgendamento = { ...state.configAgendamento, ...docSnap.data() };
-          state.draftConfigHorarios = [...(state.configAgendamento.horarios || [])];
-        }
+      }
+      if(isCurrentUserMasterAdmin()){
+        const unsubUsers=onSnapshot(query(tenantCollection('usuarios')),snap=>{
+          state.usuarios=snap.docs.map(d=>({id:d.id,...d.data()}));
+          state.usuariosLoaded=true;resolveCurrentUserPermissions();auditPopulateDeepUsers();renderAll();
+        },err=>console.warn('Usuários indisponíveis:',err?.code));
+        unsubscribers.push(unsubUsers);
+      }
+      const unsubMe=onSnapshot(tenantDoc('usuarios',state.currentUser.uid),async snap=>{
+        if(!snap.exists()||snap.data().ativo!==true){showToast('Seu acesso foi revogado.','warning');if(auth)await signOut(auth);return;}
+        const updated=snap.data();
+        const nextPermissions=updated.permissions||buildFullPermissions(false);
+        const signature=JSON.stringify({role:state.tenantRole,permissions:nextPermissions});
+        Object.assign(state.currentUser,{nome:updated.nome||state.currentUser.nome,perfil:updated.perfil||state.currentUser.perfil,permissions:nextPermissions,deletePermissions:updated.deletePermissions||buildDeletePermissions(false)});
+        if(!isCurrentUserMasterAdmin())state.usuarios=[{...updated,id:state.currentUser.uid,uid:state.currentUser.uid}];
+        applyPermissionsToUI();
+        if(signature!==listenerPermissionsSignature){attachFirestoreListeners();return;}
         renderAll();
-      }, (err) => {
-        console.warn('Configuração de agendamento usando padrão:', err);
-      });
-      unsubscribers.push(unsubCfg);
-      const unsubTickets = onSnapshot(query(collection(db, 'saas_chamados'), where('tenantId', '==', tenantId)), snapshot => {
-        state.chamados = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderTenantTickets();
-      }, err => console.warn('Chamados indisponíveis:', err));
-      unsubscribers.push(unsubTickets);
+      },error=>console.warn('Sem acesso ao cadastro do usuário:',error?.code));
+      unsubscribers.push(unsubMe);
+      if(hasModulePermission('agendamentos')){
+        const unsubCfg=onSnapshot(tenantDoc('configAgendamento','geral'),snap=>{
+          if(snap.exists()){state.configAgendamento={...state.configAgendamento,...snap.data()};state.draftConfigHorarios=[...(state.configAgendamento.horarios||[])];}
+          renderAll();
+        },error=>console.warn('Configuração de agendamento:',error?.code));
+        unsubscribers.push(unsubCfg);
+      }
+      if(hasModulePermission('suporte')){
+        const unsubTickets=onSnapshot(query(collection(db,'saas_chamados'),where('tenantId','==',tenantId),limit(150)),snap=>{
+          state.chamados=snap.docs.map(d=>({id:d.id,...d.data()}));renderTenantTickets();
+        },error=>console.warn('Chamados:',error?.code));
+        unsubscribers.push(unsubTickets);
+      }
+    }
+
+    let publicTurnstileWidgetId=null;
+    let publicSiteKey='';
+    async function configureSecureBooking(){
+      const resp=await fetch(`/api/public/${encodeURIComponent(tenantId)}/config`,{cache:'no-store'});
+      const data=await resp.json().catch(()=>({}));
+      if(!resp.ok||!data.siteKey)throw Error(data.message||'Agendamento online indisponível');
+      publicSiteKey=data.siteKey;
+      const target=document.getElementById('public-turnstile');
+      for(let i=0;i<25&&!window.turnstile;i++)await new Promise(done=>setTimeout(done,120));
+      if(!window.turnstile||!target)throw Error('Não foi possível carregar a verificação de segurança. Atualize a página.');
+      if(publicTurnstileWidgetId===null)publicTurnstileWidgetId=window.turnstile.render(target,{sitekey:publicSiteKey,action:'booking',theme:'dark'});
+      await refreshPublicAvailability();
+    }
+    let publicAvailabilitySeq=0;
+    async function refreshPublicAvailability(){
+      const date=document.getElementById('pub-date').value||getTodayISO(0);
+      const seq=++publicAvailabilitySeq;
+      state.publicAvailabilityLoaded=false;
+      try{
+        const resp=await fetch(`/api/public/${encodeURIComponent(tenantId)}/availability?date=${encodeURIComponent(date)}`,{cache:'no-store'});
+        const data=await resp.json();
+        if(!resp.ok)throw Error(data.message||'Falha ao carregar vagas');
+        if(seq!==publicAvailabilitySeq)return;
+        state.publicAvailability=Array.isArray(data.ocupacao)?data.ocupacao:[];
+        state.publicAvailabilityLoaded=true;
+        renderPublicBookingScreen();
+      }catch(error){
+        if(seq!==publicAvailabilitySeq)return;
+        state.publicBookingLoadError=error.message;
+        state.publicAvailabilityLoaded=false;
+        renderPublicBookingScreen();
+      }
     }
 
     function attachPublicBookingListeners() {
@@ -4330,17 +4405,13 @@
         unsubscribers.push(unsub);
       });
 
-      const occupancyUnsub = onSnapshot(query(tenantCollection('ocupacao')), (snapshot) => {
-        state.publicAvailability = snapshot.docs.map(d => ({id: d.id, ...d.data()}));
-        state.publicAvailabilityLoaded = true;
+      // Horarios públicos são consultados por DATA no servidor. Nunca baixar
+      // a coleção inteira de vagas de todos os meses.
+      configureSecureBooking().catch(error=>{
+        state.publicBookingLoadError=error.message;
+        state.publicAvailabilityLoaded=false;
         renderPublicBookingScreen();
-      }, err => {
-        console.error('Falha ao consultar horários públicos:', err);
-        state.publicBookingLoadError = 'Não foi possível consultar as vagas.';
-        renderPublicBookingScreen();
-        showToast(state.publicBookingLoadError, 'error');
       });
-      unsubscribers.push(occupancyUnsub);
 
       const cfgRef = tenantDoc('configAgendamento', 'geral');
       const unsubCfg = onSnapshot(cfgRef, (docSnap) => {
@@ -4644,13 +4715,22 @@
       if (window.lucide) lucide.createIcons();
     };
 
+    async function loadCurrentTenantProfile(user){
+      const profileDoc=await getDoc(tenantDoc('usuarios',user.uid));
+      if(!profileDoc.exists()||profileDoc.data().ativo!==true)throw Error('Seu acesso não está ativo neste estabelecimento. Contate o administrador.');
+      return {uid:user.uid,email:user.email||'',...profileDoc.data()};
+    }
+
     function enterApp(userObj, modeText) {
       state.isLoginScreenOpen = false;
       state.currentUser.uid = userObj.uid || '';
       state.currentUser.email = userObj.email || '';
       state.currentUser.nome = userObj.nome || (userObj.email ? userObj.email.split('@')[0] : 'Administrador');
-      state.currentUser.permissions = buildFullPermissions(false);
-      state.currentUser.deletePermissions = buildDeletePermissions(false);
+      state.currentUser.permissions = userObj.permissions || buildFullPermissions(false);
+      state.currentUser.deletePermissions = userObj.deletePermissions || buildDeletePermissions(false);
+      state.currentUser.perfil = userObj.perfil || 'Operador';
+      state.usuarios = [{...userObj,ativo:true}];
+      state.usuariosLoaded = true;
 
       document.getElementById('home-screen').classList.add('hidden');
       document.getElementById('login-screen').classList.add('hidden');
@@ -4705,7 +4785,8 @@
             if (!(await validateTenantSession(user))) return;
             if (auth.currentUser?.uid !== user.uid) return;
             useDemoMode = false;
-            enterApp({ uid: user.uid, email: user.email }, 'Conectado');
+            const profile=await loadCurrentTenantProfile(user);
+            enterApp(profile, 'Conectado');
           } catch (err) {
             console.error('Empresa não autorizada:', err);
             showToast(err.message || 'Erro ao validar a empresa.', 'error');
@@ -4745,6 +4826,14 @@
         console.error(err);
         showToast('Falha no login: verifique e-mail e senha cadastrados.', 'error');
       }
+    });
+
+    document.getElementById('btn-reset-password').addEventListener('click',async()=>{
+      const email=(document.getElementById('login-email').value||'').trim();
+      if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showToast('Informe seu e-mail no campo de login para recuperar a senha.','warning');return;}
+      try{if(!auth)throw Error('Serviço indisponível');await sendPasswordResetEmail(auth,email);}
+      catch(error){console.warn('Recuperação de acesso:',error?.code||'indisponivel');}
+      showToast('Se este e-mail estiver cadastrado, você receberá instruções para criar uma nova senha.','info');
     });
 
     document.getElementById('logout-btn').addEventListener('click', async () => {
@@ -4991,7 +5080,7 @@
       document.getElementById('usr-password-wrapper').classList.add('hidden');
       document.getElementById('usr-perfil').value = usr.perfil || 'Operador';
       document.getElementById('usr-ativo').value = usr.ativo === false ? 'false' : 'true';
-      document.getElementById('user-form-title').innerHTML = `<i data-lucide="shield" class="w-5 h-5 text-cyan-400"></i><span>Editando Permissões — ${usr.nome}</span>`;
+      document.getElementById('user-form-title').innerHTML = `<i data-lucide="shield" class="w-5 h-5 text-cyan-400"></i><span>Editando Permissões — ${escapeHTML(usr.nome)}</span>`;
       document.getElementById('user-cancel-edit-btn').classList.remove('hidden');
 
       renderPermissionsMatrix(usr.permissions || buildFullPermissions(false), usr.deletePermissions || buildDeletePermissions(false));
@@ -5082,11 +5171,11 @@
         return `
           <tr class="hover:bg-graphite-850/60 transition">
             <td class="py-3.5 px-3">
-              <p class="font-bold text-white">${u.nome}</p>
-              <p class="text-xs text-slate-400">${u.email}</p>
+              <p class="font-bold text-white">${escapeHTML(u.nome)}</p>
+              <p class="text-xs text-slate-400">${escapeHTML(u.email)}</p>
             </td>
             <td class="py-3.5 px-3">
-              <span class="px-2.5 py-1 rounded-lg ${isMaster ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-graphite-800 text-slate-200'} text-xs font-semibold">${isMaster ? 'Administrador Geral' : (u.perfil || 'Operador')}</span>
+              <span class="px-2.5 py-1 rounded-lg ${isMaster ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-graphite-800 text-slate-200'} text-xs font-semibold">${isMaster ? 'Administrador Geral' : escapeHTML(u.perfil || 'Operador')}</span>
             </td>
             <td class="py-3.5 px-3">
               <div class="flex flex-wrap gap-1 max-w-md">
@@ -5125,19 +5214,19 @@
       const srvSelect = document.getElementById('pdv-servico');
       const currentSrv = srvSelect.value;
       srvSelect.innerHTML = `<option value="">-- Selecione um serviço --</option>` +
-        state.servicos.map(s => `<option value="${s.id}">${s.nome} — ${formatBRL(s.preco)}</option>`).join('');
+        state.servicos.map(s => `<option value="${escapeHTML(s.id)}">${escapeHTML(s.nome)} — ${formatBRL(s.preco)}</option>`).join('');
       if (currentSrv) srvSelect.value = currentSrv;
 
       const empSelect = document.getElementById('pdv-funcionario');
       const currentEmp = empSelect.value;
       empSelect.innerHTML = `<option value="">-- Não atribuído --</option>` +
-        state.funcionarios.map(f => `<option value="${f.id}">${f.nome} (${f.cargo})</option>`).join('');
+        state.funcionarios.map(f => `<option value="${escapeHTML(f.id)}">${escapeHTML(f.nome)} (${escapeHTML(f.cargo)})</option>`).join('');
       if (currentEmp) empSelect.value = currentEmp;
 
       const entryEmpSelect = document.getElementById('entry-emp-id');
       entryEmpSelect.innerHTML = state.funcionarios.length === 0
         ? `<option value="">Cadastre um funcionário primeiro</option>`
-        : state.funcionarios.map(f => `<option value="${f.id}">${f.nome}</option>`).join('');
+        : state.funcionarios.map(f => `<option value="${escapeHTML(f.id)}">${escapeHTML(f.nome)}</option>`).join('');
     }
 
     window.onPdvServiceChange = function() {
@@ -5185,7 +5274,7 @@
     };
 
     async function deductAutomaticStockForWash(servicoNome) {
-      if (state.estoque.length === 0) return;
+      if (state.estoque.length === 0 || !hasTabPermission('estoque','cadastrar_produto')) return;
       const shampoo = state.estoque.find(item => item.nome.toLowerCase().includes('shampoo'));
       if (shampoo && Number(shampoo.quantidade) > 0) {
         const nextQty = Math.max(0, Number((Number(shampoo.quantidade) - 0.1).toFixed(2)));
@@ -5354,21 +5443,21 @@
         <tr class="hover:bg-graphite-850/60 transition">
           <td class="py-3.5 px-3 text-xs text-slate-400 whitespace-nowrap">${formatDateBR(lav.data)}</td>
           <td class="py-3.5 px-3">
-            <p class="font-semibold text-white">${lav.cliente}</p>
-            <p class="text-xs text-slate-400">${lav.telefone || '-'}</p>
+            <p class="font-semibold text-white">${escapeHTML(lav.cliente)}</p>
+            <p class="text-xs text-slate-400">${escapeHTML(lav.telefone || '-')}</p>
           </td>
           <td class="py-3.5 px-3">
-            <span class="inline-block px-2 py-0.5 rounded bg-graphite-800 border border-graphite-700 font-mono text-xs font-bold text-cyan-400">${lav.placa}</span>
-            <p class="text-xs text-slate-400 mt-0.5">${lav.veiculo}</p>
+            <span class="inline-block px-2 py-0.5 rounded bg-graphite-800 border border-graphite-700 font-mono text-xs font-bold text-cyan-400">${escapeHTML(lav.placa)}</span>
+            <p class="text-xs text-slate-400 mt-0.5">${escapeHTML(lav.veiculo)}</p>
           </td>
           <td class="py-3.5 px-3">
-            <p class="text-slate-200 font-medium">${lav.servicoNome}</p>
-            ${lav.funcionarioNome ? `<p class="text-[11px] text-slate-500">Lavador: ${lav.funcionarioNome}</p>` : ''}
+            <p class="text-slate-200 font-medium">${escapeHTML(lav.servicoNome)}</p>
+            ${lav.funcionarioNome ? `<p class="text-[11px] text-slate-500">Lavador: ${escapeHTML(lav.funcionarioNome)}</p>` : ''}
           </td>
           <td class="py-3.5 px-3 whitespace-nowrap">
             <p class="font-bold text-white">${formatBRL(lav.valor)}</p>
             <div class="flex items-center gap-1.5 mt-0.5">
-              <span class="text-[11px] text-slate-400">${lav.pagamento}</span>
+              <span class="text-[11px] text-slate-400">${escapeHTML(lav.pagamento)}</span>
               <button onclick="toggleWashPaid('${lav.id}')" class="px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer ${lav.pago === 'Pago' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
                 ${lav.pago}
               </button>
@@ -5443,7 +5532,7 @@
       document.getElementById('service-preco').value = Number(srv.preco).toFixed(2);
       document.getElementById('service-tempo').value = srv.tempo || '';
       document.getElementById('service-descricao').value = srv.descricao || '';
-      document.getElementById('service-form-title').textContent = `Editando: ${srv.nome}`;
+      document.getElementById('service-form-title').textContent = `Editando: ${escapeHTML(srv.nome)}`;
       document.getElementById('service-cancel-btn').classList.remove('hidden');
     };
 
@@ -5468,13 +5557,13 @@
         <div class="bg-graphite-850 border border-graphite-800 hover:border-cyan-500/40 rounded-2xl p-4 flex flex-col justify-between transition">
           <div>
             <div class="flex items-start justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-400 text-[11px] font-semibold">${srv.categoria || 'Lavagem'}</span>
+              <span class="px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-400 text-[11px] font-semibold">${escapeHTML(srv.categoria || 'Lavagem')}</span>
               <span class="text-xs text-slate-400 flex items-center gap-1">
-                <i data-lucide="clock" class="w-3 h-3"></i> ${srv.tempo || '45 min'}
+                <i data-lucide="clock" class="w-3 h-3"></i> ${escapeHTML(srv.tempo || '45 min')}
               </span>
             </div>
-            <h4 class="text-base font-bold text-white mt-2.5">${srv.nome}</h4>
-            <p class="text-xs text-slate-400 mt-1 line-clamp-2">${srv.descricao || `Serviço padrão ${escapeHTML(getEmpresaNome())}.`}</p>
+            <h4 class="text-base font-bold text-white mt-2.5">${escapeHTML(srv.nome)}</h4>
+            <p class="text-xs text-slate-400 mt-1 line-clamp-2">${escapeHTML(srv.descricao || `Serviço padrão ${getEmpresaNome()}.`)}</p>
           </div>
 
           <div class="flex items-center justify-between pt-4 mt-4 border-t border-graphite-800">
@@ -5520,7 +5609,7 @@
       const next = Math.max(0, Number((Number(item.quantidade) + delta * step).toFixed(2)));
       await dbUpdate('estoque', id, { quantidade: next });
       if (next <= Number(item.minimo)) {
-        showToast(`Alerta: "${item.nome}" está com estoque baixo (${next} ${item.unidade})!`, 'warning');
+        showToast(`Alerta: "${escapeHTML(item.nome)}" está com estoque baixo (${next} ${escapeHTML(item.unidade)})!`, 'warning');
       }
     };
 
@@ -5546,7 +5635,7 @@
         const isLow = Number(item.quantidade) <= Number(item.minimo);
         return `
           <tr class="hover:bg-graphite-850/60 transition">
-            <td class="py-3.5 px-3 font-semibold text-white">${item.nome}</td>
+            <td class="py-3.5 px-3 font-semibold text-white">${escapeHTML(item.nome)}</td>
             <td class="py-3.5 px-3">
               ${isLow
                 ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30"><i data-lucide="alert-triangle" class="w-3 h-3"></i> Estoque Baixo</span>`
@@ -5556,11 +5645,11 @@
             <td class="py-3.5 px-3">
               <div class="flex items-center justify-center gap-2">
                 <button onclick="adjustStockQuantity('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-graphite-800 hover:bg-rose-500/20 text-slate-200 hover:text-rose-400 font-bold flex items-center justify-center transition cursor-pointer">-</button>
-                <span class="min-w-[85px] text-center font-bold ${isLow ? 'text-amber-400' : 'text-white'}">${item.quantidade} ${item.unidade}</span>
+                <span class="min-w-[85px] text-center font-bold ${isLow ? 'text-amber-400' : 'text-white'}">${item.quantidade} ${escapeHTML(item.unidade)}</span>
                 <button onclick="adjustStockQuantity('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-graphite-800 hover:bg-cyan-500/20 text-slate-200 hover:text-cyan-400 font-bold flex items-center justify-center transition cursor-pointer">+</button>
               </div>
             </td>
-            <td class="py-3.5 px-3 text-slate-400 text-xs">${item.minimo} ${item.unidade}</td>
+            <td class="py-3.5 px-3 text-slate-400 text-xs">${item.minimo} ${escapeHTML(item.unidade)}</td>
             <td class="py-3.5 px-3 text-right">
               ${canDelete ? `
                 <button data-delete-collection="estoque" onclick="deleteStockItem('${item.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer" title="Excluir Produto">
@@ -5605,7 +5694,7 @@
       const tipo = document.getElementById('entry-tipo').value;
       const valor = parseFloat(document.getElementById('entry-valor').value) || 0;
       const data = document.getElementById('entry-data').value || getTodayISO(0);
-      const descricao = document.getElementById('entry-desc').value.trim() || `${tipo} - ${emp.nome}`;
+      const descricao = document.getElementById('entry-desc').value.trim() || `${tipo} - ${escapeHTML(emp.nome)}`;
       const syncFinance = document.getElementById('entry-sync-finance').checked;
 
       await dbCreate('lancamentosEquipe', {
@@ -5619,7 +5708,7 @@
 
       if (syncFinance && (tipo === 'Vale' || tipo === 'Diária')) {
         await dbCreate('despesas', {
-          descricao: `${tipo} (${emp.nome}): ${descricao}`,
+          descricao: `${tipo} (${escapeHTML(emp.nome)}): ${descricao}`,
           categoria: 'Pagamento Equipe',
           valor,
           data
@@ -5628,7 +5717,7 @@
 
       document.getElementById('team-entry-form').reset();
       document.getElementById('entry-data').value = getTodayISO(0);
-      showToast(`${tipo} de ${formatBRL(valor)} registrado para ${emp.nome}!`, 'success');
+      showToast(`${tipo} de ${formatBRL(valor)} registrado para ${escapeHTML(emp.nome)}!`, 'success');
       if (hasTabPermission('equipe', 'fechamento_equipe')) {
         switchModuleTab('equipe', 'fechamento_equipe');
       }
@@ -5640,7 +5729,7 @@
 
       const ok = await askConfirmation(
         'Quitar Saldo do Funcionário',
-        `Confirmar pagamento de ${formatBRL(balance)} para ${emp.nome}? Isso lançará um pagamento de quitação e registrará a saída no Financeiro.`
+        `Confirmar pagamento de ${formatBRL(balance)} para ${escapeHTML(emp.nome)}? Isso lançará um pagamento de quitação e registrará a saída no Financeiro.`
       );
       if (!ok) return;
 
@@ -5655,13 +5744,13 @@
       });
 
       await dbCreate('despesas', {
-        descricao: `Pagamento Equipe - ${emp.nome}`,
+        descricao: `Pagamento Equipe - ${escapeHTML(emp.nome)}`,
         categoria: 'Pagamento Equipe',
         valor: Number(balance.toFixed(2)),
         data: today
       });
 
-      showToast(`Saldo de ${formatBRL(balance)} quitado para ${emp.nome}!`, 'success');
+      showToast(`Saldo de ${formatBRL(balance)} quitado para ${escapeHTML(emp.nome)}!`, 'success');
     };
 
     window.deleteEmployee = async function(id) {
@@ -5695,12 +5784,12 @@
           return `
             <tr class="hover:bg-graphite-850/60 transition">
               <td class="py-3.5 px-3">
-                <p class="font-bold text-white">${emp.nome}</p>
-                <p class="text-[11px] text-slate-400">PIX/Tel: ${emp.pix || '-'}</p>
+                <p class="font-bold text-white">${escapeHTML(emp.nome)}</p>
+                <p class="text-[11px] text-slate-400">PIX/Tel: ${escapeHTML(emp.pix || '-')}</p>
               </td>
               <td class="py-3.5 px-3 text-xs text-slate-300">
-                ${emp.cargo} <br>
-                <span class="text-cyan-400">${emp.tipoComissao}: ${emp.tipoComissao === 'Comissão %' ? emp.valorPadrao + '%' : formatBRL(emp.valorPadrao)}</span>
+                ${escapeHTML(emp.cargo)} <br>
+                <span class="text-cyan-400">${escapeHTML(emp.tipoComissao)}: ${emp.tipoComissao === 'Comissão %' ? emp.valorPadrao + '%' : formatBRL(emp.valorPadrao)}</span>
               </td>
               <td class="py-3.5 px-3 font-semibold text-emerald-400">+ ${formatBRL(creditos)}</td>
               <td class="py-3.5 px-3 font-semibold text-rose-400">- ${formatBRL(vales)}</td>
@@ -5730,10 +5819,10 @@
           return `
             <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-graphite-850 border border-graphite-800 text-xs">
               <div>
-                <span class="font-bold text-white">${e.funcionarioNome}</span>
+                <span class="font-bold text-white">${escapeHTML(e.funcionarioNome)}</span>
                 <span class="mx-1.5 text-slate-600">•</span>
-                <span class="${isVale ? 'text-rose-400' : 'text-emerald-400'} font-semibold">${e.tipo}</span>
-                <span class="text-slate-400 ml-2">${e.descricao || ''}</span>
+                <span class="${isVale ? 'text-rose-400' : 'text-emerald-400'} font-semibold">${escapeHTML(e.tipo)}</span>
+                <span class="text-slate-400 ml-2">${escapeHTML(e.descricao || '')}</span>
               </div>
               <div class="flex items-center gap-3">
                 <span class="text-slate-500">${formatDateBR(e.data)}</span>
@@ -5844,8 +5933,8 @@
                 ${isIn ? '+ Entrada' : '- Saída'}
               </span>
             </td>
-            <td class="py-3 px-3 text-slate-200 font-medium">${row.descricao}</td>
-            <td class="py-3 px-3 text-xs text-slate-400">${row.categoria}</td>
+            <td class="py-3 px-3 text-slate-200 font-medium">${escapeHTML(row.descricao)}</td>
+            <td class="py-3 px-3 text-xs text-slate-400">${escapeHTML(row.categoria)}</td>
             <td class="py-3 px-3 text-right font-bold ${isIn ? 'text-emerald-400' : 'text-rose-400'} whitespace-nowrap">
               ${isIn ? '+' : '-'} ${formatBRL(row.valor)}
             </td>
@@ -5963,7 +6052,7 @@
         const entry = map.get(key);
         entry.visitas += 1;
         if (lav.pago === 'Pago') entry.totalGasto += Number(lav.valor || 0);
-        if (lav.placa || lav.veiculo) entry.veiculos.add(`${lav.veiculo} (${lav.placa})`);
+        if (lav.placa || lav.veiculo) entry.veiculos.add(`${escapeHTML(lav.veiculo)} (${escapeHTML(lav.placa)})`);
         if ((lav.data || '') > entry.ultimaVisita) entry.ultimaVisita = lav.data;
       });
 
@@ -5989,11 +6078,11 @@
         return `
           <tr class="hover:bg-graphite-850/60 transition">
             <td class="py-3.5 px-3">
-              <p class="font-bold text-white">${c.cliente}</p>
-              <p class="text-xs text-slate-400">${c.telefone}</p>
+              <p class="font-bold text-white">${escapeHTML(c.cliente)}</p>
+              <p class="text-xs text-slate-400">${escapeHTML(c.telefone)}</p>
             </td>
             <td class="py-3.5 px-3 text-xs text-slate-300">
-              ${Array.from(c.veiculos).join('<br>')}
+              ${Array.from(c.veiculos).map(escapeHTML).join('<br>')}
             </td>
             <td class="py-3.5 px-3">
               <div class="flex items-center gap-2">
@@ -6007,7 +6096,7 @@
             <td class="py-3.5 px-3 font-bold text-emerald-400">${formatBRL(c.totalGasto)}</td>
             <td class="py-3.5 px-3 text-xs text-slate-400">${formatDateBR(c.ultimaVisita)}</td>
             <td class="py-3.5 px-3 text-right">
-              <button onclick="openWhatsappCrm('${c.telefone}', '${c.cliente}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer">
+              <button onclick="openWhatsappCrm('${escapeHTML(c.telefone)}', '${escapeHTML(c.cliente)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer">
                 <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                 <span>WhatsApp</span>
               </button>
@@ -6189,14 +6278,14 @@
             <div class="p-3.5 rounded-2xl border ${borderAccent} flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
               <div class="min-w-0 space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-lg bg-graphite-900 border border-cyan-500/40 font-mono text-xs font-extrabold text-cyan-300 tracking-wide">${car.placa}</span>
-                  <span class="text-sm font-bold text-white truncate">${car.veiculo}</span>
+                  <span class="px-2.5 py-0.5 rounded-lg bg-graphite-900 border border-cyan-500/40 font-mono text-xs font-extrabold text-cyan-300 tracking-wide">${escapeHTML(car.placa)}</span>
+                  <span class="text-sm font-bold text-white truncate">${escapeHTML(car.veiculo)}</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400">
-                  <span class="font-medium text-slate-300">${car.cliente}</span>
+                  <span class="font-medium text-slate-300">${escapeHTML(car.cliente)}</span>
                   <span>•</span>
-                  <span class="text-cyan-400/90 font-medium">${car.servicoNome}</span>
-                  ${car.funcionarioNome ? `<span>•</span><span class="text-slate-400">Lavador: <strong class="text-slate-300">${car.funcionarioNome}</strong></span>` : ''}
+                  <span class="text-cyan-400/90 font-medium">${escapeHTML(car.servicoNome)}</span>
+                  ${car.funcionarioNome ? `<span>•</span><span class="text-slate-400">Lavador: <strong class="text-slate-300">${escapeHTML(car.funcionarioNome)}</strong></span>` : ''}
                 </div>
               </div>
 
@@ -6720,6 +6809,7 @@
 
     window.onPublicDateChange = function() {
       document.getElementById('pub-selected-time').value = '';
+      if(state.isPublicBookingMode&&!useDemoMode)refreshPublicAvailability();
       renderPublicSlotsGrid();
       updatePublicCheckoutPreview();
     };
@@ -6772,11 +6862,11 @@
           <div onclick="selectPublicService('${srv.id}')" class="p-4 rounded-2xl border transition cursor-pointer flex flex-col justify-between ${isSelected ? 'bg-cyan-500/15 border-cyan-400 shadow-lg shadow-cyan-500/10' : 'bg-graphite-850 border-graphite-800 hover:border-graphite-700'}">
             <div>
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-graphite-900 text-cyan-400">${srv.categoria || 'Lavagem'}</span>
-                <span class="text-[11px] text-slate-400 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> ${srv.tempo || '45 min'}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-graphite-900 text-cyan-400">${escapeHTML(srv.categoria || 'Lavagem')}</span>
+                <span class="text-[11px] text-slate-400 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> ${escapeHTML(srv.tempo || '45 min')}</span>
               </div>
-              <h3 class="text-sm sm:text-base font-bold text-white mt-2">${srv.nome}</h3>
-              <p class="text-xs text-slate-400 mt-1 line-clamp-2">${srv.descricao || `Atendimento especializado ${escapeHTML(getEmpresaNome())}.`}</p>
+              <h3 class="text-sm sm:text-base font-bold text-white mt-2">${escapeHTML(srv.nome)}</h3>
+              <p class="text-xs text-slate-400 mt-1 line-clamp-2">${escapeHTML(srv.descricao || `Atendimento especializado ${getEmpresaNome()}.`)}</p>
             </div>
             <div class="flex items-center justify-between pt-3 mt-3 border-t border-graphite-800/80">
               <span class="text-base font-extrabold text-cyan-400">${formatBRL(srv.preco)}</span>
@@ -6794,7 +6884,7 @@
       const dateISO = document.getElementById('pub-date').value || getTodayISO(0);
       const selectedTime = document.getElementById('pub-selected-time').value;
       const cfg = state.configAgendamento;
-      const maxVagas = Math.max(1, Number(cfg.vagasPorHorario || 1));
+      const maxVagas = Math.max(1, Math.min(10, Number(cfg.vagasPorHorario || 1)));
       const slots = [...(cfg.horarios || [])].sort();
 
       if (!isWeekdayAllowedForBooking(dateISO)) {
@@ -6926,7 +7016,7 @@
         return;
       }
 
-      const maxVagas = Math.max(1, Number(state.configAgendamento?.vagasPorHorario || 1));
+      const maxVagas = Math.max(1, Math.min(10, Number(state.configAgendamento?.vagasPorHorario || 1)));
       const bookedNow = getActiveBookingsCountForSlot(dateISO, timeStr);
       if (bookedNow >= maxVagas) {
         showToast('Ops! Este horário acabou de ser preenchido. Escolha outro horário disponível.', 'error');
@@ -6957,10 +7047,20 @@
       btn.classList.add('opacity-70');
 
       try {
-        await dbCreate('agendamentos', payload);
-        state.lastCreatedPublicBooking = payload;
+        if(!state.publicAvailabilityLoaded)throw Error('As vagas estão sendo atualizadas. Aguarde.');
+        const challenge=window.turnstile?.getResponse(publicTurnstileWidgetId);
+        if(!challenge)throw Error('Conclua a verificação de segurança antes de reservar.');
+        const response=await fetch(`/api/public/${encodeURIComponent(tenantId)}/book`,{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({...payload,turnstileToken:challenge})
+        });
+        const confirmation=await response.json().catch(()=>({}));
+        window.turnstile?.reset(publicTurnstileWidgetId);
+        if(!response.ok)throw Error(confirmation.message||'Não foi possível reservar esta vaga.');
+        state.lastCreatedPublicBooking = confirmation.booking||payload;
         showPublicBookingSuccess(payload);
         showToast('Agendamento confirmado com sucesso!', 'success');
+      } catch(error){showToast(error.message||'Não foi possível agendar.','error');await refreshPublicAvailability();
       } finally {
         btn.disabled = false;
         btn.classList.remove('opacity-70');
@@ -7096,7 +7196,7 @@
       const srvSel = document.getElementById('adm-bk-servico');
       if (srvSel) {
         const cur = srvSel.value;
-        srvSel.innerHTML = state.servicos.map(s => `<option value="${s.id}">${s.nome} — ${formatBRL(s.preco)}</option>`).join('');
+        srvSel.innerHTML = state.servicos.map(s => `<option value="${escapeHTML(s.id)}">${escapeHTML(s.nome)} — ${formatBRL(s.preco)}</option>`).join('');
         if (cur) srvSel.value = cur;
       }
       const dateInput = document.getElementById('adm-bk-data');
@@ -7110,7 +7210,7 @@
       const slotSel = document.getElementById('adm-bk-horario');
       if (!slotSel) return;
       const dateISO = document.getElementById('adm-bk-data').value || getTodayISO(0);
-      const maxVagas = Math.max(1, Number(state.configAgendamento?.vagasPorHorario || 1));
+      const maxVagas = Math.max(1, Math.min(10, Number(state.configAgendamento?.vagasPorHorario || 1)));
       const slots = [...(state.configAgendamento?.horarios || [])].sort();
 
       slotSel.innerHTML = slots.map(t => {
@@ -7241,7 +7341,7 @@
         .map(cb => Number(cb.value));
 
       const newCfg = {
-        vagasPorHorario: Math.max(1, parseInt(document.getElementById('cfg-bk-vagas').value, 10) || 1),
+        vagasPorHorario: Math.max(1, Math.min(10, parseInt(document.getElementById('cfg-bk-vagas').value, 10) || 1)),
         ativo: document.getElementById('cfg-bk-ativo').value === 'true',
         whatsappStudio: document.getElementById('cfg-bk-whatsapp').value.trim(),
         observacoes: document.getElementById('cfg-bk-obs').value.trim(),

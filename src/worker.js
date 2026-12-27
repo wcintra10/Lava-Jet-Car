@@ -1,3 +1,4 @@
+import { handlePublicApi } from './secure-booking.js';
 // Cloudflare Worker: roteamento da plataforma Lava Jet Car SaaS.
 // A rota raiz fica desativada; todos os paineis usam URLs exclusivas.
 // O Firestore e o Firebase Authentication continuam responsaveis pela autorizacao.
@@ -12,6 +13,14 @@ function baseHeaders() {
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'X-Robots-Tag': 'noindex, nofollow',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Content-Security-Policy': [
+      "default-src 'self'","base-uri 'none'","object-src 'none'","frame-ancestors 'none'","form-action 'self'","upgrade-insecure-requests",
+      "script-src 'self' 'unsafe-inline' https://www.gstatic.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' https://fonts.gstatic.com data:",
+      "img-src 'self' data: blob: https:","connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.google-analytics.com https://challenges.cloudflare.com",
+      "frame-src https://challenges.cloudflare.com","worker-src 'self'"
+    ].join('; '),
+    'Strict-Transport-Security': 'max-age=31536000',
   };
 }
 
@@ -79,6 +88,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+    const bookingApi = await handlePublicApi(request, env);
+    if (bookingApi) return bookingApi;
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Metodo nao permitido', { status: 405, headers: { ...baseHeaders(), Allow: 'GET, HEAD' } });
     }

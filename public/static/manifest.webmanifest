@@ -1,7 +1,7 @@
 {
   "name": "Lava Jet Car",
   "short_name": "Lava Jet Car",
-  "start_url": "/",
+  "start_url": "/master",
   "display": "standalone",
   "icons": [
     {
@@ -14,5 +14,9 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "scope": "/master",
+  "description": "Acesso administrativo Lava Jet Car SaaS",
+  "background_color": "#070a11",
+  "theme_color": "#06b6d4"
 }
